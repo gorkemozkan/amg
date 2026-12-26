@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import { EmptyNote } from "@/components/empty-note";
 import {
   Table,
@@ -9,22 +10,25 @@ import {
 } from "@/components/ui/table";
 import type { PriceNote } from "@/data/schema";
 import { EditRecordButton } from "@/features/record-forms/record-form-buttons";
-import { formatDate, formatRoundPrice } from "@/lib/format";
+import { useFormat } from "@/lib/format";
 
 export function PriceNoteTable({ notes }: { notes: PriceNote[] }) {
-  if (notes.length === 0) return <EmptyNote>Fiyat notu yok.</EmptyNote>;
+  const t = useTranslations();
+  const format = useFormat();
+  if (notes.length === 0)
+    return <EmptyNote>{t("costs.noPriceNotes")}</EmptyNote>;
 
   return (
     <Table>
       <TableHeader>
         <TableRow>
-          <TableHead>Parça</TableHead>
-          <TableHead>Tercih</TableHead>
-          <TableHead>Fiyat</TableHead>
-          <TableHead>Kaynak</TableHead>
-          <TableHead>Tarih</TableHead>
+          <TableHead>{t("costs.part")}</TableHead>
+          <TableHead>{t("costs.preference")}</TableHead>
+          <TableHead>{t("costs.price")}</TableHead>
+          <TableHead>{t("costs.source")}</TableHead>
+          <TableHead>{t("costs.date")}</TableHead>
           <TableHead>
-            <span className="sr-only">Düzenle</span>
+            <span className="sr-only">{t("common.edit")}</span>
           </TableHead>
         </TableRow>
       </TableHeader>
@@ -34,16 +38,16 @@ export function PriceNoteTable({ notes }: { notes: PriceNote[] }) {
             <TableCell className="min-w-36">{note.name}</TableCell>
             <TableCell className="min-w-28">{note.preference}</TableCell>
             <TableCell className="min-w-40 tabular-nums">
-              {formatRange(note)}
+              <PriceRange note={note} />
             </TableCell>
             <TableCell className="min-w-44">{note.source}</TableCell>
             <TableCell className="min-w-32">
-              {note.date ? formatDate(note.date) : "—"}
+              {note.date ? format.date(note.date) : "—"}
             </TableCell>
             <TableCell className="text-right">
               <EditRecordButton
                 form={{ kind: "price-note", record: note }}
-                label={`Düzenle: ${note.name}`}
+                label={t("common.editRecord", { title: note.name })}
               />
             </TableCell>
           </TableRow>
@@ -53,11 +57,14 @@ export function PriceNoteTable({ notes }: { notes: PriceNote[] }) {
   );
 }
 
-function formatRange({ range, estimated }: PriceNote): string {
-  if (range === null) return "Bilinmiyor";
-  const text =
-    range.min === range.max
-      ? formatRoundPrice(range.min)
-      : `${formatRoundPrice(range.min)} – ${formatRoundPrice(range.max)}`;
-  return estimated ? `${text} (tahmini)` : text;
+function PriceRange({ note }: { note: PriceNote }) {
+  const t = useTranslations("costs");
+  const format = useFormat();
+  const { range, estimated } = note;
+  if (range === null) return t("unknownPrice");
+
+  const price = [...new Set([range.min, range.max])]
+    .map(format.roundPrice)
+    .join(" – ");
+  return estimated ? t("estimatedPrice", { price }) : price;
 }

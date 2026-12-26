@@ -1,4 +1,5 @@
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useTranslations } from "next-intl";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
@@ -8,13 +9,12 @@ import { PartsField } from "@/components/form/parts-field";
 import { SelectField } from "@/components/form/select-field";
 import { TextField } from "@/components/form/text-field";
 import { deleteRecord, saveTask } from "@/data/actions";
-import { partIds, type Task, taskSchema } from "@/data/schema";
+import { partIds, type Task, taskCategories } from "@/data/schema";
 import { requiredText } from "@/lib/form-fields";
-import { taskCategoryLabels } from "./task-categories";
 
 const taskFormSchema = z.object({
   title: requiredText,
-  category: taskSchema.shape.category,
+  category: z.enum(taskCategories),
   isNext: z.boolean(),
   partIds,
 });
@@ -22,6 +22,7 @@ const taskFormSchema = z.object({
 type TaskFormProps = { task?: Task; onClose: () => void };
 
 export function TaskForm({ task, onClose }: TaskFormProps) {
+  const t = useTranslations();
   const form = useForm({
     resolver: zodResolver(taskFormSchema),
     defaultValues: {
@@ -39,34 +40,44 @@ export function TaskForm({ task, onClose }: TaskFormProps) {
       id: task?.id ?? crypto.randomUUID(),
       done: task?.done ?? false,
     });
-    toast.success("İş kaydedildi");
+    toast.success(t("tasks.saved"));
     onClose();
   });
 
   const handleDelete = () => {
     if (task) deleteRecord("tasks", task.id);
-    toast.success("İş silindi");
+    toast.success(t("tasks.deleted"));
     onClose();
   };
 
   return (
     <FormSheet
-      title={task ? "İşi düzenle" : "İş ekle"}
-      description="Yaptırmayı planladığın bakım, tamir veya alım."
+      title={t(task ? "tasks.edit" : "tasks.add")}
+      description={t("tasks.formHint")}
       isDirty={form.formState.isDirty}
       onSubmit={handleSubmit}
       onClose={onClose}
       onDelete={task && handleDelete}
     >
-      <TextField control={control} name="title" label="İş" />
+      <TextField control={control} name="title" label={t("tasks.title")} />
       <SelectField
         control={control}
         name="category"
-        label="Kategori"
-        options={taskCategoryLabels}
+        label={t("tasks.category")}
+        options={Object.fromEntries(
+          taskCategories.map((id) => [id, t(`tasks.categories.${id}`)]),
+        )}
       />
-      <CheckboxField control={control} name="isNext" label="Sıradakilere al" />
-      <PartsField control={control} name="partIds" label="İlgili parçalar" />
+      <CheckboxField
+        control={control}
+        name="isNext"
+        label={t("tasks.moveNext")}
+      />
+      <PartsField
+        control={control}
+        name="partIds"
+        label={t("common.relatedParts")}
+      />
     </FormSheet>
   );
 }

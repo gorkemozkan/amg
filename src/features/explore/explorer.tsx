@@ -2,10 +2,12 @@
 
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
 import { getPartStatus, type PartStatus } from "@/data/part-status";
 import { findPart, type PartId, partPath, parts } from "@/data/parts";
 import { useVehicleStore } from "@/data/vehicle-store";
+import { useText } from "@/i18n/text";
 import { cn } from "@/lib/utils";
 import { CloseUpMenu } from "./close-up/close-up-menu";
 import { CloseUpPanel } from "./close-up/close-up-panel";
@@ -18,7 +20,7 @@ import { useSelection } from "./use-selection";
 
 const VehicleScene = dynamic(loadScene, {
   ssr: false,
-  loading: () => <SceneMessage>3D model hazırlanıyor…</SceneMessage>,
+  loading: () => <SceneMessage message="loading" />,
 });
 
 async function loadScene() {
@@ -31,14 +33,12 @@ async function loadScene() {
 }
 
 function SceneUnsupported() {
-  return (
-    <SceneMessage>
-      Bu tarayıcı 3D görüntüyü desteklemiyor. Parçalara listeden ulaşabilirsin.
-    </SceneMessage>
-  );
+  return <SceneMessage message="unsupported" />;
 }
 
 export function Explorer() {
+  const t = useTranslations("explore");
+  const text = useText();
   const router = useRouter();
   const selection = useSelection();
   const {
@@ -61,13 +61,12 @@ export function Explorer() {
   const hoveredPart = hoveredPartId && findPart(hoveredPartId);
 
   function selectPart(partId: PartId) {
-    const part = findPart(partId);
-    if (part) router.push(partPath(part), { scroll: false });
+    router.push(partPath(findPart(partId)), { scroll: false });
   }
 
   return (
     <section
-      aria-label="3D araç modeli"
+      aria-label={t("scene")}
       className={cn(
         "flex min-w-0 flex-col border-b bg-background lg:flex-1 lg:border-b-0",
         // The controls would leave no room for the panel on a phone.
@@ -102,7 +101,7 @@ export function Explorer() {
         </div>
         {hoveredPart && (
           <p className="pointer-events-none absolute top-3 right-3 rounded-lg border bg-background/80 px-2.5 py-1.5 text-sm backdrop-blur">
-            {hoveredPart.name}
+            {text(hoveredPart.name)}
           </p>
         )}
         <div className="pointer-events-none absolute inset-x-3 bottom-3 flex flex-col items-center gap-3 *:pointer-events-auto">

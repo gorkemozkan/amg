@@ -1,4 +1,5 @@
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useTranslations } from "next-intl";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { CheckboxField } from "@/components/form/checkbox-field";
@@ -8,6 +9,7 @@ import { PartsField } from "@/components/form/parts-field";
 import { TextField } from "@/components/form/text-field";
 import { deleteRecord, saveServiceRecord } from "@/data/actions";
 import type { ServiceRecord } from "@/data/schema";
+import { useFormat } from "@/lib/format";
 import { today } from "@/lib/today";
 import { serviceFormSchema, toServiceFormValues } from "./service-form-schema";
 import { ServiceItemFields } from "./service-item-fields";
@@ -25,28 +27,30 @@ type ServiceFormProps = {
 };
 
 export function ServiceForm({ record, draft, onClose }: ServiceFormProps) {
+  const t = useTranslations();
+  const format = useFormat();
   const form = useForm({
     resolver: zodResolver(serviceFormSchema),
-    defaultValues: toServiceFormValues(record ?? createRecord(draft)),
+    defaultValues: toServiceFormValues(record ?? createRecord(draft), format),
   });
   const { control } = form;
 
   const handleSubmit = form.handleSubmit((values) => {
     saveServiceRecord({ ...values, id: record?.id ?? crypto.randomUUID() });
-    toast.success("Servis kaydı kaydedildi");
+    toast.success(t("service.saved"));
     onClose();
   });
 
   const handleDelete = () => {
     if (record) deleteRecord("serviceRecords", record.id);
-    toast.success("Servis kaydı silindi");
+    toast.success(t("service.deleted"));
     onClose();
   };
 
   return (
     <FormSheet
-      title={record ? "Servis kaydını düzenle" : "Servis ekle"}
-      description="Bilmediğin alanları boş bırak, kayıtta eksik bilgi olarak görünür."
+      title={t(record ? "service.edit" : "service.add")}
+      description={t("service.formHint")}
       isDirty={form.formState.isDirty}
       onSubmit={handleSubmit}
       onClose={onClose}
@@ -55,54 +59,58 @@ export function ServiceForm({ record, draft, onClose }: ServiceFormProps) {
       <TextField
         control={control}
         name="title"
-        label="Yapılan iş"
-        placeholder="Periyodik bakım"
+        label={t("service.title")}
+        placeholder={t("service.titlePlaceholder")}
       />
       <div className="grid gap-5 sm:grid-cols-2">
-        <DateField control={control} name="date" label="Tarih" />
+        <DateField control={control} name="date" label={t("service.date")} />
         <div className="space-y-2">
           <TextField
             control={control}
             name="km"
-            label="Kilometre"
+            label={t("service.mileage")}
             inputMode="numeric"
-            placeholder="150.000"
+            placeholder={format.input(150_000)}
           />
           <CheckboxField
             control={control}
             name="kmApproximate"
-            label="Yaklaşık"
+            label={t("service.approximate")}
           />
         </div>
       </div>
       <TextField
         control={control}
         name="place"
-        label="Yer"
-        placeholder="Servisin adı"
+        label={t("service.place")}
+        placeholder={t("service.placePlaceholder")}
       />
       <ServiceItemFields control={control} />
       <ServiceLaborFields control={control} />
       <ServiceTotalField form={form} />
-      <TextField control={control} name="invoiceNumber" label="Fatura no" />
+      <TextField
+        control={control}
+        name="invoiceNumber"
+        label={t("service.invoiceNumber")}
+      />
       <PartsField
         control={control}
         name="partIds"
-        label="İlgili parçalar"
-        description="Kayıt, seçtiğin parçaların geçmişinde de görünür."
+        label={t("common.relatedParts")}
+        description={t("service.partsHint")}
       />
       <TextField
         control={control}
         name="notes"
-        label="Notlar"
-        description="Her satır ayrı bir not olur."
+        label={t("common.notes")}
+        description={t("form.notePerLine")}
         multiline
       />
       <TextField
         control={control}
         name="openQuestions"
-        label="Açık sorular"
-        description="Her satır ayrı bir soru olur."
+        label={t("common.openQuestions")}
+        description={t("form.questionPerLine")}
         multiline
       />
     </FormSheet>

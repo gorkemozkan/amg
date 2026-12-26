@@ -1,18 +1,20 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 import { EmptyNote } from "@/components/empty-note";
 import { useVehicleStore } from "@/data/vehicle-store";
-import { formatDate } from "@/lib/format";
-import { formatMileage } from "./format-mileage";
+import { useFormat } from "@/lib/format";
 import { ServiceCard } from "./service-card";
 
 export function ServiceTimeline() {
+  const t = useTranslations();
+  const format = useFormat();
   const records = useVehicleStore((state) => state.serviceRecords);
   const purchasedOn = useVehicleStore((state) => state.vehicle.purchasedOn);
 
   if (records.length === 0 && !purchasedOn) {
-    return <EmptyNote>Kayıtlı servis yok.</EmptyNote>;
+    return <EmptyNote>{t("common.noServices")}</EmptyNote>;
   }
 
   return (
@@ -22,14 +24,14 @@ export function ServiceTimeline() {
           key={record.id}
           id={record.id}
           date={record.date}
-          detail={record.mileage ? formatMileage(record.mileage) : undefined}
+          detail={record.mileage ? format.mileage(record.mileage) : undefined}
         >
           <ServiceCard record={record} />
         </TimelineEntry>
       ))}
       {purchasedOn && (
         <TimelineEntry id="purchase" date={purchasedOn}>
-          <p className="text-sm">Araç satın alındı</p>
+          <p className="text-sm">{t("service.purchase")}</p>
         </TimelineEntry>
       )}
     </ol>
@@ -44,6 +46,7 @@ type TimelineEntryProps = {
 };
 
 function TimelineEntry({ id, date, detail, children }: TimelineEntryProps) {
+  const format = useFormat();
   return (
     <li
       id={id}
@@ -51,7 +54,7 @@ function TimelineEntry({ id, date, detail, children }: TimelineEntryProps) {
     >
       <div className="pb-2 text-sm md:pt-4 md:text-right">
         <time dateTime={date} className="font-medium">
-          {formatDate(date)}
+          {format.date(date)}
         </time>
         {detail && (
           <p className="text-muted-foreground tabular-nums">{detail}</p>

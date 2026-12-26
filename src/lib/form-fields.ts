@@ -1,12 +1,16 @@
 import { z } from "zod";
+import type messages from "@/i18n/messages/en.json";
 import { parseDecimal } from "./decimal";
 
 /**
  * Building blocks for form schemas. Inputs hold plain text; these turn the
- * text into the values we store and carry the messages shown to the user.
+ * text into the values we store. Errors are message keys, translated when shown.
  */
 
-const REQUIRED = "Bu alan gerekli";
+export type FormErrorKey = keyof (typeof messages)["form"]["errors"];
+
+const REQUIRED: FormErrorKey = "required";
+const WHOLE_KM: FormErrorKey = "km";
 
 export const requiredText = z.string().trim().min(1, REQUIRED);
 
@@ -28,7 +32,7 @@ export const textLines = z.string().transform((text) =>
     .filter(Boolean),
 );
 
-const nullableNumber = (message: string) =>
+const nullableNumber = (message: FormErrorKey) =>
   z.string().transform((text, context) => {
     if (!text.trim()) return null;
     const value = parseDecimal(text);
@@ -45,15 +49,13 @@ function rejectNull(value: number | null, context: z.RefinementCtx): number {
   return z.NEVER;
 }
 
-export const nullablePrice = nullableNumber("Tutar yaz, örnek: 1.250,50");
+export const nullablePrice = nullableNumber("price");
 
 export const optionalPrice = nullablePrice.transform(
   (amount) => amount ?? undefined,
 );
 
 export const requiredPrice = nullablePrice.transform(rejectNull);
-
-const WHOLE_KM = "Tam sayı yaz, örnek: 150.000";
 
 export const nullableKm = nullableNumber(WHOLE_KM).refine(
   (km) => km === null || Number.isInteger(km),

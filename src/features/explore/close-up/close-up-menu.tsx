@@ -1,4 +1,5 @@
 import { Car, ChevronDown, ZoomIn } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -9,14 +10,6 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { type AssemblyId, assemblyIds } from "@/scene/close-up/assemblies";
 
-const assemblyNames: Record<AssemblyId, string> = {
-  engine: "Motor",
-  drivetrain: "Şanzıman ve aktarma",
-  chassis: "Fren ve süspansiyon",
-  cooling: "Soğutma",
-  exhaust: "Egzoz",
-};
-
 type CloseUpMenuProps = {
   current: AssemblyId | undefined;
   onOpen: (assembly: AssemblyId) => void;
@@ -25,13 +18,14 @@ type CloseUpMenuProps = {
 
 /** Chooses what to look at closely, or goes back to the whole car. */
 export function CloseUpMenu({ current, onOpen, onClose }: CloseUpMenuProps) {
+  const t = useTranslations("closeUp");
   return (
     <>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <Button variant="outline" className="bg-background/80 backdrop-blur">
             <ZoomIn />
-            {current ? assemblyNames[current] : "Yakından incele"}
+            {current ? t(`assemblies.${current}`) : t("open")}
             <ChevronDown className="text-muted-foreground" />
           </Button>
         </DropdownMenuTrigger>
@@ -43,7 +37,7 @@ export function CloseUpMenu({ current, onOpen, onClose }: CloseUpMenuProps) {
                 value={id}
                 onSelect={() => onOpen(id)}
               >
-                {assemblyNames[id]}
+                {t(`assemblies.${id}`)}
               </DropdownMenuRadioItem>
             ))}
           </DropdownMenuRadioGroup>
@@ -56,7 +50,7 @@ export function CloseUpMenu({ current, onOpen, onClose }: CloseUpMenuProps) {
           onClick={onClose}
         >
           <Car />
-          Arabaya dön
+          {t("back")}
         </Button>
       )}
     </>

@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -25,6 +26,7 @@ export function ConfirmButton({
   description,
   onConfirm,
 }: ConfirmButtonProps) {
+  const t = useTranslations("common");
   return (
     <AlertDialog>
       <AlertDialogTrigger asChild>
@@ -38,7 +40,7 @@ export function ConfirmButton({
           <AlertDialogDescription>{description}</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel>Vazgeç</AlertDialogCancel>
+          <AlertDialogCancel>{t("cancel")}</AlertDialogCancel>
           <AlertDialogAction variant="destructive" onClick={onConfirm}>
             {label}
           </AlertDialogAction>

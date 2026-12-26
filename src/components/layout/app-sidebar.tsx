@@ -10,7 +10,7 @@ import {
   Wallet,
 } from "lucide-react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { useTranslations } from "next-intl";
 import {
   Sidebar,
   SidebarContent,
@@ -26,37 +26,40 @@ import {
 } from "@/components/ui/sidebar";
 import { useVehicleStore } from "@/data/vehicle-store";
 import { BackupMenu } from "@/features/backup/backup-menu";
+import { usePathname } from "@/i18n/navigation";
+import { LanguageMenu } from "./language-menu";
 
 export function AppSidebar() {
+  const t = useTranslations("nav");
   const pathname = usePathname();
   const { setOpenMobile } = useSidebar();
   const { vehicle, issues, tasks } = useVehicleStore();
 
   const groups = [
     {
-      label: "Araç",
+      label: t("vehicle"),
       links: [
-        { href: "/", label: "Genel bakış", icon: Gauge },
-        { href: "/explore", label: "Parça kılavuzu", icon: Box },
+        { href: "/", label: t("overview"), icon: Gauge },
+        { href: "/explore", label: t("explore"), icon: Box },
       ],
     },
     {
-      label: "Kayıtlar",
+      label: t("records"),
       links: [
-        { href: "/service", label: "Servis geçmişi", icon: History },
+        { href: "/service", label: t("service"), icon: History },
         {
           href: "/issues",
-          label: "Arızalar",
+          label: t("issues"),
           icon: TriangleAlert,
           count: issues.filter((issue) => issue.status !== "resolved").length,
         },
         {
           href: "/tasks",
-          label: "Yapılacaklar",
+          label: t("tasks"),
           icon: ListChecks,
           count: tasks.filter((task) => !task.done).length,
         },
-        { href: "/costs", label: "Masraflar", icon: Wallet },
+        { href: "/costs", label: t("costs"), icon: Wallet },
       ],
     },
   ];
@@ -102,6 +105,7 @@ export function AppSidebar() {
         ))}
       </SidebarContent>
       <SidebarFooter>
+        <LanguageMenu />
         <BackupMenu />
       </SidebarFooter>
     </Sidebar>

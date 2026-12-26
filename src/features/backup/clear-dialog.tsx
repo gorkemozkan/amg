@@ -1,3 +1,4 @@
+import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
 import {
   AlertDialog,
@@ -10,28 +11,29 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { replaceVehicleData } from "@/data/actions";
-import { starterData } from "@/data/starter-data";
+import { createStarterData } from "@/data/starter-data";
 
 export function ClearDialog({ onClose }: { onClose: () => void }) {
+  const t = useTranslations();
+  const locale = useLocale();
   const clear = () => {
-    replaceVehicleData(starterData);
-    toast.success("Tüm kayıtlar silindi");
+    replaceVehicleData(createStarterData(locale));
+    toast.success(t("backup.cleared"));
   };
 
   return (
     <AlertDialog open onOpenChange={(open) => !open && onClose()}>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>Tüm kayıtlar silinsin mi?</AlertDialogTitle>
+          <AlertDialogTitle>{t("backup.clearTitle")}</AlertDialogTitle>
           <AlertDialogDescription>
-            Araç künyesi, servisler, arızalar, işler ve fiyat notları silinir.
-            Geri almak için önce bir yedek indir.
+            {t("backup.clearDescription")}
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel>Vazgeç</AlertDialogCancel>
+          <AlertDialogCancel>{t("common.cancel")}</AlertDialogCancel>
           <AlertDialogAction variant="destructive" onClick={clear}>
-            Tümünü sil
+            {t("backup.clear")}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>

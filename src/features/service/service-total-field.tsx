@@ -1,10 +1,11 @@
+import { useTranslations } from "next-intl";
 import { type UseFormReturn, useWatch } from "react-hook-form";
 import { TextField } from "@/components/form/text-field";
 import { Button } from "@/components/ui/button";
 import { itemizedTotal } from "@/data/costs";
 import type { ServiceRecord } from "@/data/schema";
-import { formatDecimal, parseDecimal } from "@/lib/decimal";
-import { formatPrice } from "@/lib/format";
+import { parseDecimal } from "@/lib/decimal";
+import { useFormat } from "@/lib/format";
 import type { ServiceFormValues } from "./service-form-schema";
 
 type ServiceTotalFieldProps = {
@@ -12,6 +13,8 @@ type ServiceTotalFieldProps = {
 };
 
 export function ServiceTotalField({ form }: ServiceTotalFieldProps) {
+  const t = useTranslations("service");
+  const format = useFormat();
   const { control, setValue } = form;
   const [items, labor, laborIncludesVat, total] = useWatch({
     control,
@@ -32,25 +35,25 @@ export function ServiceTotalField({ form }: ServiceTotalFieldProps) {
       <TextField
         control={control}
         name="total"
-        label="Ödenen toplam"
+        label={t("total")}
         inputMode="decimal"
-        placeholder="12.400"
+        placeholder={format.input(12_400)}
       />
       {canSuggest ? (
         <p className="flex items-center gap-2 text-muted-foreground">
-          Satırların toplamı {formatPrice(linesTotal)}
+          {t("linesTotal", { amount: format.price(linesTotal) })}
           <Button
             type="button"
             variant="outline"
             size="sm"
             onClick={() =>
-              setValue("total", formatDecimal(linesTotal), {
+              setValue("total", format.input(linesTotal), {
                 shouldDirty: true,
                 shouldValidate: true,
               })
             }
           >
-            Bunu yaz
+            {t("useTotal")}
           </Button>
         </p>
       ) : null}

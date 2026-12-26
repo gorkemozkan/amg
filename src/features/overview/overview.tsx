@@ -2,6 +2,7 @@
 
 import { Info } from "lucide-react";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { EmptyNote } from "@/components/empty-note";
 import { Panel } from "@/components/panel";
 import { SpecList } from "@/components/spec-list";
@@ -14,13 +15,15 @@ import { IssueRow } from "@/features/issues/issue-row";
 import { EditRecordButton } from "@/features/record-forms/record-form-buttons";
 import { ServiceRow } from "@/features/service/service-row";
 import { TaskRow } from "@/features/tasks/task-row";
-import { formatDate } from "@/lib/format";
+import { useFormat } from "@/lib/format";
 import { OverviewStats } from "./overview-stats";
 import { Welcome } from "./welcome";
 
 const RECENT_SERVICE_COUNT = 5;
 
 export function Overview() {
+  const t = useTranslations();
+  const format = useFormat();
   const { vehicle, issues, tasks, serviceRecords } = useVehicleStore();
   const activeIssues = issues.filter((issue) => issue.status !== "resolved");
   const nextTasks = tasks.filter((task) => task.isNext && !task.done);
@@ -32,7 +35,7 @@ export function Overview() {
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         <Panel
-          title="Aktif arızalar"
+          title={t("overview.activeIssues")}
           action={<AllLink href="/issues" />}
           className="lg:col-span-2"
         >
@@ -41,11 +44,13 @@ export function Overview() {
               <IssueRow key={issue.id} issue={issue} />
             ))}
           </ul>
-          {activeIssues.length === 0 && <EmptyNote>Aktif arıza yok.</EmptyNote>}
+          {activeIssues.length === 0 && (
+            <EmptyNote>{t("common.noActiveIssues")}</EmptyNote>
+          )}
         </Panel>
         <Panel
-          title="Sıradaki işler"
-          description="Listeden öne alınanlar"
+          title={t("overview.nextTasks")}
+          description={t("overview.nextTasksHint")}
           action={<AllLink href="/tasks" />}
         >
           <ul>
@@ -53,35 +58,40 @@ export function Overview() {
               <TaskRow key={task.id} task={task} />
             ))}
           </ul>
-          {nextTasks.length === 0 && <EmptyNote>Sırada iş yok.</EmptyNote>}
+          {nextTasks.length === 0 && (
+            <EmptyNote>{t("overview.noNextTasks")}</EmptyNote>
+          )}
         </Panel>
         <Panel
-          title="Aylık masraf"
-          description="Tutarı bilinen servisler"
+          title={t("overview.monthlyCosts")}
+          description={t("overview.monthlyCostsHint")}
           action={<AllLink href="/costs" />}
           className="lg:col-span-2"
         >
           <MonthlyChart months={spentByMonth(serviceRecords)} />
         </Panel>
-        <Panel title="Son servisler" action={<AllLink href="/service" />}>
+        <Panel
+          title={t("overview.recentServices")}
+          action={<AllLink href="/service" />}
+        >
           <ul>
             {serviceRecords.slice(0, RECENT_SERVICE_COUNT).map((record) => (
               <ServiceRow key={record.id} record={record} />
             ))}
           </ul>
           {serviceRecords.length === 0 && (
-            <EmptyNote>Kayıtlı servis yok.</EmptyNote>
+            <EmptyNote>{t("common.noServices")}</EmptyNote>
           )}
         </Panel>
       </div>
 
       <Panel
-        title="Araç künyesi"
+        title={t("overview.vehicleDetails")}
         description={vehicle.trim}
         action={
           <EditRecordButton
             form={{ kind: "vehicle" }}
-            label="Araç künyesini düzenle"
+            label={t("overview.editVehicle")}
           />
         }
       >
@@ -89,13 +99,19 @@ export function Overview() {
           specs={[
             ...vehicle.specs,
             ...(vehicle.vin
-              ? [{ label: "VIN", value: vehicle.vin, verified: true }]
+              ? [
+                  {
+                    label: t("overview.vin"),
+                    value: vehicle.vin,
+                    verified: true,
+                  },
+                ]
               : []),
             ...(vehicle.purchasedOn
               ? [
                   {
-                    label: "Alım",
-                    value: formatDate(vehicle.purchasedOn),
+                    label: t("overview.purchased"),
+                    value: format.date(vehicle.purchasedOn),
                     verified: true,
                   },
                 ]
@@ -115,9 +131,10 @@ export function Overview() {
 }
 
 function AllLink({ href }: { href: string }) {
+  const t = useTranslations("common");
   return (
     <Button asChild variant="outline" size="sm">
-      <Link href={href}>Tümü</Link>
+      <Link href={href}>{t("all")}</Link>
     </Button>
   );
 }

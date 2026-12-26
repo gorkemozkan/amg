@@ -11,7 +11,7 @@ export const partIds = z.array(partId);
 /** A full date, or only year and month when the exact day is not known. */
 export const partialDate = z.union(
   [z.iso.date(), z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/)],
-  { error: "Geçerli bir tarih gir" },
+  { error: "date" },
 );
 
 const price = z.number().nonnegative();
@@ -74,16 +74,18 @@ export const issueSchema = z.object({
   partIds,
 });
 
+export const taskCategories = [
+  "mechanical",
+  "exterior",
+  "interior",
+  "electrical",
+  "cleaning",
+] as const;
+
 export const taskSchema = z.object({
   id: z.string(),
   title: z.string(),
-  category: z.enum([
-    "mechanical",
-    "electrical",
-    "exterior",
-    "interior",
-    "cleaning",
-  ]),
+  category: z.enum(taskCategories),
   isNext: z.boolean(),
   done: z.boolean(),
   partIds,

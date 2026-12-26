@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { exampleData } from "@/data/example-data";
+import { createExampleData } from "@/data/example-data";
+import { createFormat } from "@/lib/format";
 import {
   priceNoteFormSchema,
   toPriceNoteFormValues,
@@ -14,10 +15,14 @@ import {
   toServiceFormValues,
 } from "./service/service-form-schema";
 
+const exampleData = createExampleData("en");
+
 /** Opening a record and saving it untouched must not change it. */
-describe("form round trip", () => {
+describe.each(["en", "tr"] as const)("form round trip in %s", (locale) => {
+  const format = createFormat(locale);
+
   it.each(exampleData.serviceRecords)("keeps service $id", (record) => {
-    const values = serviceFormSchema.parse(toServiceFormValues(record));
+    const values = serviceFormSchema.parse(toServiceFormValues(record, format));
     expect({ ...values, id: record.id }).toEqual(record);
   });
 
@@ -27,7 +32,9 @@ describe("form round trip", () => {
   });
 
   it.each(exampleData.priceNotes)("keeps price note $id", (note) => {
-    const values = priceNoteFormSchema.parse(toPriceNoteFormValues(note));
+    const values = priceNoteFormSchema.parse(
+      toPriceNoteFormValues(note, format),
+    );
     expect({ ...values, id: note.id }).toEqual(note);
   });
 });

@@ -1,4 +1,5 @@
 import { Plus, Trash2 } from "lucide-react";
+import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { FieldLegend, FieldSet } from "@/components/ui/field";
@@ -27,6 +28,7 @@ export function RowList({ title, addLabel, onAdd, children }: RowListProps) {
 type RowProps = { onRemove: () => void; children: ReactNode };
 
 export function Row({ onRemove, children }: RowProps) {
+  const t = useTranslations("form");
   return (
     <div className="relative rounded-lg border p-3 pr-12">
       {children}
@@ -34,7 +36,7 @@ export function Row({ onRemove, children }: RowProps) {
         type="button"
         variant="ghost"
         size="icon-sm"
-        aria-label="Satırı kaldır"
+        aria-label={t("removeRow")}
         className="absolute top-2 right-2 text-muted-foreground"
         onClick={onRemove}
       >

@@ -1,8 +1,10 @@
+import { useTranslations } from "next-intl";
 import { Checkbox } from "@/components/ui/checkbox";
 import { saveIssue } from "@/data/actions";
 import type { Issue } from "@/data/schema";
 
 export function MeasurementList({ issue }: { issue: Issue }) {
+  const t = useTranslations("issues");
   if (issue.measurements.length === 0) return null;
 
   const toggle = (name: string) =>
@@ -17,7 +19,7 @@ export function MeasurementList({ issue }: { issue: Issue }) {
 
   return (
     <div>
-      <h3 className="font-medium">Serviste istenecek ölçümler</h3>
+      <h3 className="font-medium">{t("measurements")}</h3>
       <ul className="mt-2 divide-y rounded-lg border">
         {issue.measurements.map(({ name, done }) => (
           <li key={name}>

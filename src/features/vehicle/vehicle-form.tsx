@@ -1,4 +1,5 @@
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useTranslations } from "next-intl";
 import { useFieldArray, useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
@@ -10,7 +11,7 @@ import { TextField } from "@/components/form/text-field";
 import { saveVehicle } from "@/data/actions";
 import { partialDate } from "@/data/schema";
 import { useVehicleStore } from "@/data/vehicle-store";
-import { requiredText } from "@/lib/form-fields";
+import { type FormErrorKey, requiredText } from "@/lib/form-fields";
 
 const VIN_LENGTH = 17;
 
@@ -23,7 +24,7 @@ const vehicleFormSchema = z.object({
     .trim()
     .refine(
       (vin) => vin === "" || vin.length === VIN_LENGTH,
-      `Şasi numarası ${VIN_LENGTH} karakter olmalı`,
+      "vin" satisfies FormErrorKey,
     ),
   purchasedOn: z.literal("").or(partialDate),
   warning: z.string().trim(),
@@ -37,6 +38,7 @@ const vehicleFormSchema = z.object({
 });
 
 export function VehicleForm({ onClose }: { onClose: () => void }) {
+  const t = useTranslations();
   const vehicle = useVehicleStore((state) => state.vehicle);
   const form = useForm({
     resolver: zodResolver(vehicleFormSchema),
@@ -51,28 +53,32 @@ export function VehicleForm({ onClose }: { onClose: () => void }) {
       ...values,
       purchasedOn: purchasedOn || null,
     });
-    toast.success("Araç künyesi kaydedildi");
+    toast.success(t("vehicle.saved"));
     onClose();
   });
 
   return (
     <FormSheet
-      title="Araç künyesini düzenle"
-      description="Bilmediğin alanları boş bırak. Kendi aracında doğruladığın özelliklerde Teyit edildi kutusunu işaretle."
+      title={t("overview.editVehicle")}
+      description={t("vehicle.formHint")}
       isDirty={form.formState.isDirty}
       onSubmit={handleSubmit}
       onClose={onClose}
     >
-      <TextField control={control} name="name" label="Model" />
-      <TextField control={control} name="trim" label="Donanım" />
+      <TextField control={control} name="name" label={t("vehicle.name")} />
+      <TextField control={control} name="trim" label={t("vehicle.trim")} />
       <div className="grid gap-5 sm:grid-cols-2">
-        <TextField control={control} name="plate" label="Plaka" />
-        <TextField control={control} name="vin" label="Şasi no (VIN)" />
+        <TextField control={control} name="plate" label={t("vehicle.plate")} />
+        <TextField control={control} name="vin" label={t("vehicle.vin")} />
       </div>
-      <DateField control={control} name="purchasedOn" label="Alım tarihi" />
+      <DateField
+        control={control}
+        name="purchasedOn"
+        label={t("vehicle.purchasedOn")}
+      />
       <RowList
-        title="Özellikler"
-        addLabel="Özellik ekle"
+        title={t("vehicle.specs")}
+        addLabel={t("vehicle.addSpec")}
         onAdd={() => specs.append({ label: "", value: "", verified: false })}
       >
         {specs.fields.map((field, index) => (
@@ -81,17 +87,17 @@ export function VehicleForm({ onClose }: { onClose: () => void }) {
               <TextField
                 control={control}
                 name={`specs.${index}.label`}
-                label="Ad"
+                label={t("vehicle.specName")}
               />
               <TextField
                 control={control}
                 name={`specs.${index}.value`}
-                label="Değer"
+                label={t("vehicle.specValue")}
               />
               <CheckboxField
                 control={control}
                 name={`specs.${index}.verified`}
-                label="Teyit edildi"
+                label={t("vehicle.verified")}
               />
             </div>
           </Row>
@@ -100,8 +106,8 @@ export function VehicleForm({ onClose }: { onClose: () => void }) {
       <TextField
         control={control}
         name="warning"
-        label="Uyarı"
-        description="Genel bakış sayfasının altında görünür."
+        label={t("vehicle.warning")}
+        description={t("vehicle.warningHint")}
         multiline
       />
     </FormSheet>

@@ -1,4 +1,5 @@
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useTranslations } from "next-intl";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
@@ -11,6 +12,7 @@ import { joinLines, textLines } from "@/lib/form-fields";
 const qualityRulesSchema = z.object({ rules: textLines });
 
 export function QualityRulesForm({ onClose }: { onClose: () => void }) {
+  const t = useTranslations();
   const rules = useVehicleStore((state) => state.qualityRules);
   const form = useForm({
     resolver: zodResolver(qualityRulesSchema),
@@ -19,14 +21,14 @@ export function QualityRulesForm({ onClose }: { onClose: () => void }) {
 
   const handleSubmit = form.handleSubmit((values) => {
     saveQualityRules(values.rules);
-    toast.success("Kalite kuralı kaydedildi");
+    toast.success(t("costs.rulesSaved"));
     onClose();
   });
 
   return (
     <FormSheet
-      title="Kalite kuralını düzenle"
-      description="Parça alırken uyduğun kurallar."
+      title={t("costs.editRules")}
+      description={t("costs.rulesFormHint")}
       isDirty={form.formState.isDirty}
       onSubmit={handleSubmit}
       onClose={onClose}
@@ -34,8 +36,8 @@ export function QualityRulesForm({ onClose }: { onClose: () => void }) {
       <TextField
         control={form.control}
         name="rules"
-        label="Kurallar"
-        description="Her satıra bir kural."
+        label={t("costs.rulesLabel")}
+        description={t("form.onePerLine")}
         multiline
       />
     </FormSheet>

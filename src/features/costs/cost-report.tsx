@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { EmptyNote } from "@/components/empty-note";
 import { Panel } from "@/components/panel";
 import { spentByMonth, spentByPlace, totalSpent } from "@/data/costs";
@@ -8,11 +9,13 @@ import {
   AddRecordButton,
   EditRecordButton,
 } from "@/features/record-forms/record-form-buttons";
-import { formatPrice } from "@/lib/format";
+import { useFormat } from "@/lib/format";
 import { MonthlyChart } from "./monthly-chart";
 import { PriceNoteTable } from "./price-note-table";
 
 export function CostReport() {
+  const t = useTranslations("costs");
+  const format = useFormat();
   const { serviceRecords, priceNotes, qualityRules } = useVehicleStore();
   const total = totalSpent(serviceRecords);
   const places = spentByPlace(serviceRecords);
@@ -21,26 +24,27 @@ export function CostReport() {
   return (
     <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
       <Panel
-        title={formatPrice(total)}
-        description="Alımdan bu yana ödenen toplam, aylara göre"
+        title={format.price(total)}
+        description={t("totalHint")}
         className="lg:col-span-2"
       >
         <MonthlyChart months={spentByMonth(serviceRecords)} />
         {withoutTotal.length > 0 && (
           <p className="mt-4 text-muted-foreground">
-            Tutarı bilinmediği için dahil değil:{" "}
-            {withoutTotal.map((record) => record.title).join(", ")}
+            {t("excluded", {
+              titles: withoutTotal.map((record) => record.title).join(", "),
+            })}
           </p>
         )}
       </Panel>
 
-      <Panel title="Yerlere göre" description="En çok ödenen üstte">
-        {places.length === 0 && <EmptyNote>Henüz ödeme yok.</EmptyNote>}
+      <Panel title={t("byPlace")} description={t("byPlaceHint")}>
+        {places.length === 0 && <EmptyNote>{t("noPayments")}</EmptyNote>}
         <dl className="space-y-4">
           {places.map((place) => (
             <PlaceShare
               key={place.key}
-              name={place.key}
+              name={place.key || t("unknownPlace")}
               amount={place.total}
               share={place.total / total}
             />
@@ -49,25 +53,25 @@ export function CostReport() {
       </Panel>
 
       <Panel
-        title="Parça fiyat notları"
-        description="Alınması düşünülen parçalar"
-        action={<AddRecordButton kind="price-note" label="Fiyat ekle" />}
+        title={t("priceNotes")}
+        description={t("priceNotesHint")}
+        action={<AddRecordButton kind="price-note" label={t("addPrice")} />}
         className="lg:col-span-2"
       >
         <PriceNoteTable notes={priceNotes} />
       </Panel>
 
       <Panel
-        title="Kalite kuralı"
-        description="Parça alırken"
+        title={t("rules")}
+        description={t("rulesHint")}
         action={
           <EditRecordButton
             form={{ kind: "quality-rules" }}
-            label="Kalite kuralını düzenle"
+            label={t("editRules")}
           />
         }
       >
-        {qualityRules.length === 0 && <EmptyNote>Henüz kural yok.</EmptyNote>}
+        {qualityRules.length === 0 && <EmptyNote>{t("noRules")}</EmptyNote>}
         <ul className="list-disc space-y-2 pl-4 text-muted-foreground">
           {qualityRules.map((rule) => (
             <li key={rule}>{rule}</li>
@@ -81,6 +85,7 @@ export function CostReport() {
 type PlaceShareProps = { name: string; amount: number; share: number };
 
 function PlaceShare({ name, amount, share }: PlaceShareProps) {
+  const format = useFormat();
   return (
     <div>
       <div className="flex justify-between gap-4">
@@ -88,7 +93,7 @@ function PlaceShare({ name, amount, share }: PlaceShareProps) {
           {name}
         </dt>
         <dd className="shrink-0 text-muted-foreground tabular-nums">
-          {formatPrice(amount)}
+          {format.price(amount)}
         </dd>
       </div>
       <div aria-hidden className="mt-1.5 h-1.5 rounded-full bg-muted">

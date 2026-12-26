@@ -1,9 +1,11 @@
+import { useTranslations } from "next-intl";
 import { useId, useState } from "react";
 import { type FieldValues, useController } from "react-hook-form";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import type { FieldProps } from "./field-props";
+import { useErrorMessage } from "./use-error-message";
 
 const MONTH_LENGTH = "2025-07".length;
 
@@ -12,8 +14,10 @@ export function DateField<
   Values extends FieldValues,
   Output extends FieldValues,
 >({ control, name, label }: FieldProps<Values, Output>) {
+  const t = useTranslations("form");
   const id = useId();
   const { field, fieldState } = useController({ control, name });
+  const error = useErrorMessage(fieldState.error);
   const [monthOnly, setMonthOnly] = useState(
     field.value.length === MONTH_LENGTH,
   );
@@ -42,10 +46,10 @@ export function DateField<
           onCheckedChange={(checked) => changePrecision(checked === true)}
         />
         <FieldLabel htmlFor={`${id}-month`} className="font-normal">
-          Günü bilmiyorum
+          {t("unknownDay")}
         </FieldLabel>
       </Field>
-      <FieldError errors={[fieldState.error]} />
+      <FieldError errors={[error]} />
     </Field>
   );
 }

@@ -1,13 +1,16 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { StatusBadge } from "@/components/status-badge";
 import { totalSpent } from "@/data/costs";
 import { useVehicleStore } from "@/data/vehicle-store";
 import { EditRecordButton } from "@/features/record-forms/record-form-buttons";
-import { formatDate, formatKm, formatRoundPrice } from "@/lib/format";
+import { useFormat } from "@/lib/format";
 import { StatCard } from "./stat-card";
 
 export function OverviewStats() {
+  const t = useTranslations("overview");
+  const format = useFormat();
   const { vehicle, issues, tasks, serviceRecords } = useVehicleStore();
   const { mileage } = vehicle;
   const activeIssues = issues.filter((issue) => issue.status !== "resolved");
@@ -22,27 +25,29 @@ export function OverviewStats() {
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
       <StatCard
         href="/service"
-        label="Kilometre"
-        value={mileage ? formatKm(mileage.km) : "—"}
+        label={t("mileage")}
+        value={mileage ? format.km(mileage.km) : "—"}
         detail={
-          mileage ? `${formatDate(mileage.date)} itibarıyla` : "Henüz girilmedi"
+          mileage
+            ? t("mileageAsOf", { date: format.date(mileage.date) })
+            : t("mileageMissing")
         }
         badge={
           <EditRecordButton
             form={{ kind: "mileage" }}
-            label="Kilometreyi güncelle"
+            label={t("updateMileage")}
           />
         }
       />
       <StatCard
         href="/issues"
-        label="Aktif arıza"
+        label={t("activeIssue")}
         value={String(activeIssues.length)}
-        detail={urgentIssues[0]?.title ?? "Öncelikli arıza yok"}
+        detail={urgentIssues[0]?.title ?? t("noUrgent")}
         badge={
           urgentIssues.length > 0 && (
             <StatusBadge
-              label={`${urgentIssues.length} öncelikli`}
+              label={t("urgent", { count: urgentIssues.length })}
               dotClass="bg-status-critical"
             />
           )
@@ -50,15 +55,15 @@ export function OverviewStats() {
       />
       <StatCard
         href="/tasks"
-        label="Yapılacak iş"
+        label={t("openTasks")}
         value={String(openTasks.length)}
-        detail={`${nextTasks.length} tanesi sırada`}
+        detail={t("tasksNext", { count: nextTasks.length })}
       />
       <StatCard
         href="/costs"
-        label="Toplam masraf"
-        value={formatRoundPrice(totalSpent(serviceRecords))}
-        detail={`${paidRecords.length} ödeme, alımdan bu yana`}
+        label={t("totalSpent")}
+        value={format.roundPrice(totalSpent(serviceRecords))}
+        detail={t("payments", { count: paidRecords.length })}
       />
     </div>
   );

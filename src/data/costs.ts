@@ -8,8 +8,7 @@ type InvoiceLines = {
   laborIncludesVat: boolean;
 };
 
-const UNKNOWN_PLACE = "Yer belirtilmemiş";
-
+/** The key is empty for records that do not say. */
 export type CostGroup = { key: string; total: number };
 
 /** Records without a known total are left out, never guessed. */
@@ -26,7 +25,7 @@ export function spentByMonth(records: ServiceRecord[]): CostGroup[] {
 }
 
 export function spentByPlace(records: ServiceRecord[]): CostGroup[] {
-  return groupTotals(records, (record) => record.place ?? UNKNOWN_PLACE).sort(
+  return groupTotals(records, (record) => record.place ?? "").sort(
     (a, b) => b.total - a.total,
   );
 }

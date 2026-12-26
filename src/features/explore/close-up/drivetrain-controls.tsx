@@ -1,5 +1,7 @@
 import { CornerUpLeft } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
+import { useFormat } from "@/lib/format";
 import type { DrivetrainCloseUp } from "@/scene/close-up/close-up";
 import {
   engagedClutches,
@@ -10,27 +12,6 @@ import {
 } from "@/scene/drivetrain/gearbox";
 import { ToolButton } from "../tool-button";
 
-const gearNames: Record<Gear, string> = {
-  R: "Geri vites",
-  N: "Boş",
-  "1": "1. vites",
-  "2": "2. vites",
-  "3": "3. vites",
-  "4": "4. vites",
-  "5": "5. vites",
-};
-
-const ratioFormat = new Intl.NumberFormat("tr-TR", {
-  minimumFractionDigits: 2,
-  maximumFractionDigits: 2,
-});
-
-function ratioText(gear: Gear): string {
-  const ratio = gearRatio(gear);
-  if (ratio === null) return "güç aktarılmıyor";
-  return `${ratioFormat.format(Math.abs(ratio))} : 1`;
-}
-
 type DrivetrainControlsProps = {
   closeUp: DrivetrainCloseUp;
   onChange: (closeUp: DrivetrainCloseUp) => void;
@@ -40,25 +21,38 @@ export function DrivetrainControls({
   closeUp,
   onChange,
 }: DrivetrainControlsProps) {
+  const t = useTranslations("closeUp");
+  const format = useFormat();
   const { gear, isTurning } = closeUp;
+  const ratio = gearRatio(gear);
+  const gearName = (option: Gear) =>
+    option === "R" || option === "N"
+      ? t(`gears.${option}`)
+      : t("gears.forward", { gear: option });
   const facts = [
-    { label: "Oran", value: ratioText(gear) },
-    { label: "Tutulan", value: engagedClutches[gear].join(", ") },
     {
-      label: "Konvertör",
-      value: isConverterLocked(gear) ? "kilitli" : "yağ üzerinden",
+      label: t("ratio"),
+      value:
+        ratio === null
+          ? t("noPower")
+          : `${format.twoDecimals(Math.abs(ratio))} : 1`,
+    },
+    { label: t("held"), value: engagedClutches[gear].join(", ") },
+    {
+      label: t("converter"),
+      value: t(isConverterLocked(gear) ? "locked" : "throughOil"),
     },
   ];
   return (
     <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
       <fieldset className="flex gap-1">
-        <legend className="sr-only">Vites</legend>
+        <legend className="sr-only">{t("gear")}</legend>
         {gears.map((option) => (
           <Button
             key={option}
             variant={option === gear ? "default" : "outline"}
             size="icon-sm"
-            aria-label={gearNames[option]}
+            aria-label={gearName(option)}
             aria-pressed={option === gear}
             onClick={() => onChange({ ...closeUp, gear: option })}
           >
@@ -68,8 +62,8 @@ export function DrivetrainControls({
       </fieldset>
       <ToolButton
         icon={CornerUpLeft}
-        label="Sola viraj"
-        hint="Diferansiyelin iki tekerleği farklı hızda döndürmesi"
+        label={t("turn")}
+        hint={t("turnHint")}
         isActive={isTurning}
         onClick={() => onChange({ ...closeUp, isTurning: !isTurning })}
       />

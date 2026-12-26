@@ -1,4 +1,5 @@
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useTranslations } from "next-intl";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { FormSheet } from "@/components/form/form-sheet";
@@ -7,7 +8,6 @@ import { SelectField } from "@/components/form/select-field";
 import { TextField } from "@/components/form/text-field";
 import { deleteRecord, saveIssue } from "@/data/actions";
 import type { Issue } from "@/data/schema";
-import { issueStatusLabels, severityLabels } from "./issue-display";
 import {
   issueFormSchema,
   toIssue,
@@ -17,6 +17,7 @@ import {
 type IssueFormProps = { issue?: Issue; onClose: () => void };
 
 export function IssueForm({ issue, onClose }: IssueFormProps) {
+  const t = useTranslations();
   const form = useForm({
     resolver: zodResolver(issueFormSchema),
     defaultValues: toIssueFormValues(issue),
@@ -25,86 +26,99 @@ export function IssueForm({ issue, onClose }: IssueFormProps) {
 
   const handleSubmit = form.handleSubmit((values) => {
     saveIssue(toIssue(values, issue));
-    toast.success("Arıza kaydedildi");
+    toast.success(t("issues.saved"));
     onClose();
   });
 
   const handleDelete = () => {
     if (issue) deleteRecord("issues", issue.id);
-    toast.success("Arıza silindi");
+    toast.success(t("issues.deleted"));
     onClose();
   };
 
   return (
     <FormSheet
-      title={issue ? "Arızayı düzenle" : "Arıza ekle"}
-      description="Sorun geçtiyse silme, durumunu Çözüldü yap. Geçmişte kalır."
+      title={t(issue ? "issues.edit" : "issues.add")}
+      description={t("issues.formHint")}
       isDirty={form.formState.isDirty}
       onSubmit={handleSubmit}
       onClose={onClose}
       onDelete={issue && handleDelete}
     >
-      <TextField control={control} name="title" label="Başlık" />
+      <TextField control={control} name="title" label={t("issues.title")} />
       <div className="grid gap-5 sm:grid-cols-2">
         <SelectField
           control={control}
           name="severity"
-          label="Önem"
-          options={severityLabels}
+          label={t("issues.severity")}
+          options={{
+            high: t("issues.severities.high"),
+            medium: t("issues.severities.medium"),
+            low: t("issues.severities.low"),
+          }}
         />
         <SelectField
           control={control}
           name="status"
-          label="Durum"
-          options={issueStatusLabels}
+          label={t("issues.status")}
+          options={{
+            open: t("issues.statuses.open"),
+            monitoring: t("issues.statuses.monitoring"),
+            resolved: t("issues.statuses.resolved"),
+          }}
         />
       </div>
       <TextField
         control={control}
         name="symptom"
-        label="Belirti"
-        description="Ne zaman, nasıl oluyor?"
+        label={t("issues.symptom")}
+        description={t("issues.symptomHint")}
         multiline
       />
       <PartsField
         control={control}
         name="partIds"
-        label="İlgili parçalar"
-        description="Seçtiğin parçalar kılavuzda arızalı görünür."
+        label={t("common.relatedParts")}
+        description={t("issues.partsHint")}
       />
       <TextField
         control={control}
         name="explanation"
-        label="Neden önemli"
+        label={t("issues.explanation")}
         multiline
       />
-      <TextField control={control} name="decision" label="Karar" multiline />
+      <TextField
+        control={control}
+        name="decision"
+        label={t("issues.decision")}
+        multiline
+      />
       <TextField
         control={control}
         name="suspects"
-        label="Şüpheliler"
-        description="Her satıra bir tane, en güçlüsü üstte."
+        label={t("issues.suspects")}
+        description={t("issues.suspectsHint")}
         multiline
       />
       <TextField
         control={control}
         name="measurements"
-        label="Serviste istenecek ölçümler"
-        description="Her satıra bir tane."
+        label={t("issues.measurements")}
+        description={t("form.onePerLine")}
         multiline
       />
       <TextField
         control={control}
         name="notes"
-        label="Notlar"
-        description="Her satır ayrı bir not olur."
+        label={t("common.notes")}
+        description={t("form.notePerLine")}
         multiline
       />
       <TextField
         control={control}
         name="openQuestions"
-        label="Açık sorular"
-        description="Her satır ayrı bir soru olur."
+        label={t("common.openQuestions")}
+        description={t("form.questionPerLine")}
         multiline
       />
     </FormSheet>

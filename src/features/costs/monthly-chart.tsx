@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { Bar, BarChart, CartesianGrid, LabelList, XAxis } from "recharts";
 import { EmptyNote } from "@/components/empty-note";
 import {
@@ -9,15 +10,17 @@ import {
   ChartTooltipContent,
 } from "@/components/ui/chart";
 import type { CostGroup } from "@/data/costs";
-import { formatDate, formatRoundPrice } from "@/lib/format";
-
-const chartConfig = {
-  total: { label: "Tutar", color: "var(--chart-1)" },
-} satisfies ChartConfig;
+import { useFormat } from "@/lib/format";
 
 export function MonthlyChart({ months }: { months: CostGroup[] }) {
+  const t = useTranslations("costs");
+  const format = useFormat();
+  const chartConfig = {
+    total: { label: t("amount"), color: "var(--chart-1)" },
+  } satisfies ChartConfig;
+
   if (months.length === 0) {
-    return <EmptyNote>Tutarı girilmiş servis yok.</EmptyNote>;
+    return <EmptyNote>{t("noAmounts")}</EmptyNote>;
   }
 
   return (
@@ -26,7 +29,7 @@ export function MonthlyChart({ months }: { months: CostGroup[] }) {
         <CartesianGrid vertical={false} />
         <XAxis
           dataKey="key"
-          tickFormatter={formatDate}
+          tickFormatter={format.date}
           tickLine={false}
           axisLine={false}
           tickMargin={8}
@@ -34,8 +37,8 @@ export function MonthlyChart({ months }: { months: CostGroup[] }) {
         <ChartTooltip
           content={
             <ChartTooltipContent
-              labelFormatter={(label) => formatDate(String(label))}
-              formatter={(value) => formatRoundPrice(Number(value))}
+              labelFormatter={(label) => format.date(String(label))}
+              formatter={(value) => format.roundPrice(Number(value))}
             />
           }
         />
@@ -50,7 +53,7 @@ export function MonthlyChart({ months }: { months: CostGroup[] }) {
             dataKey="total"
             position="top"
             className="fill-foreground"
-            formatter={(value) => formatRoundPrice(Number(value))}
+            formatter={(value) => format.roundPrice(Number(value))}
           />
         </Bar>
       </BarChart>

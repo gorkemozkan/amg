@@ -1,19 +1,16 @@
-const THOUSANDS_ONLY = /^\d{1,3}(\.\d{3})+$/;
+const GROUPED = /^\d{1,3}([.,])\d{3}(?:\1\d{3})*(?:(?!\1)[.,]\d+)?$/;
+const PLAIN = /^\d+(?:[.,]\d+)?$/;
 
-const decimal = new Intl.NumberFormat("tr-TR", { maximumFractionDigits: 2 });
-
-/** Reads Turkish input such as "1.234,56", "1234,56" or "15.300". */
+/**
+ * Reads both Turkish and English input: "1.234,56", "1,234.56" or "15.300".
+ * A mark followed by exactly three digits groups thousands, because amounts
+ * never have three decimals.
+ */
 export function parseDecimal(text: string): number | null {
   const compact = text.replace(/\s|TL|₺/gi, "");
-  const usesTurkishFormat =
-    compact.includes(",") || THOUSANDS_ONLY.test(compact);
-  const normalized = usesTurkishFormat
-    ? compact.replaceAll(".", "").replace(",", ".")
+  const [, thousandsMark] = compact.match(GROUPED) ?? [];
+  const ungrouped = thousandsMark
+    ? compact.replaceAll(thousandsMark, "")
     : compact;
-
-  return /^\d+(\.\d+)?$/.test(normalized) ? Number(normalized) : null;
-}
-
-export function formatDecimal(value: number | null | undefined): string {
-  return value === null || value === undefined ? "" : decimal.format(value);
+  return PLAIN.test(ungrouped) ? Number(ungrouped.replace(",", ".")) : null;
 }

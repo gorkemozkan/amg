@@ -2,41 +2,74 @@ import type { SystemDefinition } from "./types";
 
 export const brakes = {
   id: "brakes",
-  name: "Fren",
-  summary: "Dört tekerlekte disk fren. Önler havalandırmalı, arkalar düz.",
+  name: { tr: "Fren", en: "Brakes" },
+  summary: {
+    tr: "Dört tekerlekte disk fren. Önler havalandırmalı, arkalar düz.",
+    en: "Disc brakes on all four wheels, vented at the front and solid at the rear.",
+  },
   parts: [
     {
       id: "front-brake-discs",
-      name: "Ön fren diskleri",
-      nameEn: "Front brake discs",
-      description:
-        "Frenlemenin büyük kısmını karşılar. İçindeki hava kanalları ısıyı atar.",
-      failureSigns: "Frende direksiyon titremesi, disk kenarında basamak.",
+      name: { tr: "Ön fren diskleri", en: "Front brake discs" },
+      description: {
+        tr: "Frenlemenin büyük kısmını karşılar. İçindeki hava kanalları ısıyı atar.",
+        en: "Do most of the braking. The air channels inside carry the heat away.",
+      },
+      failureSigns: {
+        tr: "Frende direksiyon titremesi, disk kenarında basamak.",
+        en: "Steering wheel shaking under braking, a lip at the edge of the disc.",
+      },
       specs: [
-        { label: "Parça no", value: "A204 421 36 12", verified: false },
-        { label: "Tip", value: "Havalandırmalı", verified: true },
+        {
+          label: { tr: "Parça no", en: "Part no." },
+          value: "A204 421 36 12",
+          verified: false,
+        },
+        {
+          label: { tr: "Tip", en: "Type" },
+          value: { tr: "Havalandırmalı", en: "Vented" },
+          verified: true,
+        },
       ],
     },
     {
       id: "rear-brake-discs",
-      name: "Arka fren diskleri",
-      nameEn: "Rear brake discs",
-      description: "Arka tekerleklerin düz, havalandırmasız diskleri.",
-      failureSigns: "Frende gövdede titreme, yüzeyde derin çizik.",
+      name: { tr: "Arka fren diskleri", en: "Rear brake discs" },
+      description: {
+        tr: "Arka tekerleklerin düz, havalandırmasız diskleri.",
+        en: "The solid, unvented discs of the rear wheels.",
+      },
+      failureSigns: {
+        tr: "Frende gövdede titreme, yüzeyde derin çizik.",
+        en: "Body shaking under braking, deep scores on the surface.",
+      },
       specs: [
-        { label: "Parça no", value: "A204 423 15 12", verified: false },
-        { label: "Tip", value: "Havalandırmasız", verified: true },
+        {
+          label: { tr: "Parça no", en: "Part no." },
+          value: "A204 423 15 12",
+          verified: false,
+        },
+        {
+          label: { tr: "Tip", en: "Type" },
+          value: { tr: "Havalandırmasız", en: "Solid" },
+          verified: true,
+        },
       ],
     },
     {
       id: "brake-pads",
-      name: "Fren balataları",
-      nameEn: "Brake pads",
-      description: "Kaliperin diske bastırdığı sürtünme yüzeyleri.",
-      failureSigns: "Metalik sürtme sesi, uzayan fren mesafesi.",
+      name: { tr: "Fren balataları", en: "Brake pads" },
+      description: {
+        tr: "Kaliperin diske bastırdığı sürtünme yüzeyleri.",
+        en: "The friction surfaces the caliper presses against the disc.",
+      },
+      failureSigns: {
+        tr: "Metalik sürtme sesi, uzayan fren mesafesi.",
+        en: "Metallic scraping, longer stopping distance.",
+      },
       specs: [
         {
-          label: "Parça no",
+          label: { tr: "Parça no", en: "Part no." },
           value: "A000 420 02 05 · A000 420 03 05/64",
           verified: false,
         },
@@ -44,18 +77,34 @@ export const brakes = {
     },
     {
       id: "brake-calipers",
-      name: "Fren kaliperleri",
-      nameEn: "Brake calipers",
-      description: "Hidrolik basınçla balataları diske bastırır.",
-      failureSigns: "Bir tarafa çekme, tek tekerlekte ısınma.",
+      name: { tr: "Fren kaliperleri", en: "Brake calipers" },
+      description: {
+        tr: "Hidrolik basınçla balataları diske bastırır.",
+        en: "Press the pads against the disc with hydraulic pressure.",
+      },
+      failureSigns: {
+        tr: "Bir tarafa çekme, tek tekerlekte ısınma.",
+        en: "Pulling to one side, one wheel getting hot.",
+      },
     },
     {
       id: "brake-wear-sensors",
-      name: "Balata aşınma sensörleri",
-      nameEn: "Brake wear sensors",
-      description: "Balata inceldiğinde gösterge panelinde uyarı yakar.",
-      failureSigns: "Balata yeniyken yanan uyarı.",
-      specs: [{ label: "Parça no", value: "A211 540 17 17", verified: false }],
+      name: { tr: "Balata aşınma sensörleri", en: "Brake wear sensors" },
+      description: {
+        tr: "Balata inceldiğinde gösterge panelinde uyarı yakar.",
+        en: "Light a warning on the instrument cluster when the pads get thin.",
+      },
+      failureSigns: {
+        tr: "Balata yeniyken yanan uyarı.",
+        en: "Warning light although the pads are new.",
+      },
+      specs: [
+        {
+          label: { tr: "Parça no", en: "Part no." },
+          value: "A211 540 17 17",
+          verified: false,
+        },
+      ],
     },
   ],
 } as const satisfies SystemDefinition;

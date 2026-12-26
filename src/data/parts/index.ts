@@ -50,6 +50,8 @@ const systemsById = new Map<string, System>(
   systems.map((system) => [system.id, system]),
 );
 
+export function findPart(id: PartId): Part;
+export function findPart(id: string): Part | undefined;
 export function findPart(id: string): Part | undefined {
   return partsById.get(id);
 }
