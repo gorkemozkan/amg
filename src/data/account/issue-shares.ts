@@ -1,10 +1,14 @@
-import { requireAccount } from "./account";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { randomToken } from "@/lib/tokens";
 
-const TOKEN_BYTES = 32;
+/** Whose issues to share, and the connection to do it with. */
+export type AccountAccess = { supabase: SupabaseClient; owner: string };
 
 /** Returns the token of the issue's link, or null when it is not shared. */
-export async function findShareToken(issueId: string): Promise<string | null> {
-  const { supabase, owner } = requireAccount();
+export async function findShareToken(
+  { supabase, owner }: AccountAccess,
+  issueId: string,
+): Promise<string | null> {
   const { data } = await supabase
     .from("issue_shares")
     .select("token")
@@ -15,8 +19,10 @@ export async function findShareToken(issueId: string): Promise<string | null> {
   return data ? String(data.token) : null;
 }
 
-export async function createShareToken(issueId: string): Promise<string> {
-  const { supabase, owner } = requireAccount();
+export async function createShareToken(
+  { supabase, owner }: AccountAccess,
+  issueId: string,
+): Promise<string> {
   const token = randomToken();
   await supabase
     .from("issue_shares")
@@ -25,19 +31,14 @@ export async function createShareToken(issueId: string): Promise<string> {
   return token;
 }
 
-export async function deleteShare(issueId: string) {
-  const { supabase, owner } = requireAccount();
+export async function deleteShare(
+  { supabase, owner }: AccountAccess,
+  issueId: string,
+) {
   await supabase
     .from("issue_shares")
     .delete()
     .eq("owner", owner)
     .eq("issue_id", issueId)
     .throwOnError();
-}
-
-function randomToken(): string {
-  const bytes = crypto.getRandomValues(new Uint8Array(TOKEN_BYTES));
-  return Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join(
-    "",
-  );
 }

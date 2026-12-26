@@ -9,15 +9,7 @@ import {
 } from "@/components/ui/command";
 import { type Part, partsOfSystem, systems } from "@/data/parts";
 import { useText } from "@/i18n/text";
-
-/** Ignores case and accents, so "sanziman" finds "Şanzıman". */
-function toSearchable(text: string): string {
-  return text
-    .toLocaleLowerCase("tr")
-    .normalize("NFD")
-    .replace(/\p{M}/gu, "")
-    .replaceAll("ı", "i");
-}
+import { toSearchable } from "@/lib/searchable";
 
 /** Plain matching; the default fuzzy match is too loose. */
 function matchesSearch(_id: string, search: string, keywords: string[] = []) {
