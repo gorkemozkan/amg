@@ -2,6 +2,9 @@
   "app": {
     "title": "C180 kılavuzu",
     "description": "W204 C180 Kompressor için interaktif araç kılavuzu",
+    "syncError": "Hesabına kaydedilemedi",
+    "syncErrorHint": "Değişikliklerin bu sayfada duruyor. Kapatmadan önce tekrar dene.",
+    "tryAgain": "Tekrar dene",
     "unreadable": "Kayıtlı veriler okunamadı",
     "unreadableHint": "Boş bir kılavuz gösteriliyor. Son yedeğini geri yükleyebilirsin."
   },
@@ -78,6 +81,7 @@
     "payments": "{count} ödeme, alımdan bu yana",
     "welcome": "Kendi C180'inle başla",
     "welcomeHint": "Kayıtların yalnızca bu tarayıcıda durur. Yedeğin varsa sol alttaki Yedekleme menüsünden yükle.",
+    "welcomeAccountHint": "Kayıtların hesabında durur, giriş yaptığın her cihazda görünür.",
     "enterVehicle": "Aracını tanıt",
     "enterMileage": "Kilometreyi gir",
     "tryExample": "Örnek kayıtlarla dene"
@@ -247,6 +251,17 @@
     "clearDescription": "Araç künyesi, servisler, arızalar, işler ve fiyat notları silinir. Geri almak için önce bir yedek indir.",
     "clear": "Tümünü sil",
     "cleared": "Tüm kayıtlar silindi"
+  },
+  "account": {
+    "signIn": "Giriş yap",
+    "signOut": "Çıkış yap",
+    "signedOut": "Çıkış yapıldı",
+    "hint": "Giriş yapınca kayıtların hesabında durur, her cihazından ulaşırsın.",
+    "email": "E-posta",
+    "password": "Şifre",
+    "wrongCredentials": "E-posta veya şifre yanlış",
+    "failed": "Giriş yapılamadı. Biraz sonra tekrar dene.",
+    "moved": "Bu tarayıcıdaki kayıtların hesabına kopyalandı"
   },
   "brief": {
     "title": "Servise göster",

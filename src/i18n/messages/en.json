@@ -2,6 +2,9 @@
   "app": {
     "title": "C180 guide",
     "description": "Interactive owner's manual for the W204 C180 Kompressor",
+    "syncError": "Could not save to your account",
+    "syncErrorHint": "Your changes are still on this page. Try again before you close it.",
+    "tryAgain": "Try again",
     "unreadable": "Saved records could not be read",
     "unreadableHint": "Showing an empty guide. You can restore your latest backup."
   },
@@ -78,6 +81,7 @@
     "payments": "{count, plural, one {# payment} other {# payments}} since purchase",
     "welcome": "Start with your own C180",
     "welcomeHint": "Your records stay in this browser only. If you have a backup, restore it from the Backup menu at the bottom left.",
+    "welcomeAccountHint": "Your records are kept in your account and appear on every device you sign in on.",
     "enterVehicle": "Add your car",
     "enterMileage": "Enter mileage",
     "tryExample": "Try example records"
@@ -247,6 +251,17 @@
     "clearDescription": "This deletes the vehicle details, services, issues, tasks and price notes. Download a backup first if you may want them back.",
     "clear": "Delete all",
     "cleared": "All records deleted"
+  },
+  "account": {
+    "signIn": "Sign in",
+    "signOut": "Sign out",
+    "signedOut": "Signed out",
+    "hint": "Once you sign in, your records live in your account and are available on all your devices.",
+    "email": "Email",
+    "password": "Password",
+    "wrongCredentials": "Wrong email or password",
+    "failed": "Could not sign in. Try again in a moment.",
+    "moved": "The records from this browser were copied to your account"
   },
   "brief": {
     "title": "For the workshop",
