@@ -1,7 +1,8 @@
-import { Copy, Send } from "lucide-react";
+import { Send } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
+import { CopyField } from "@/components/copy-field";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -11,7 +12,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
+import { requireAccount } from "@/data/account/account";
 import {
   createShareToken,
   deleteShare,
@@ -29,18 +30,17 @@ export function ShareDialog({ issue, onClose }: ShareDialogProps) {
   const url = token && `${window.location.origin}/share/${token}`;
 
   useEffect(() => {
-    findShareToken(issue.id).then(setToken, () => toast.error(t("failed")));
+    findShareToken(requireAccount(), issue.id).then(setToken, () =>
+      toast.error(t("failed")),
+    );
   }, [issue.id, t]);
 
-  const create = async () => setToken(await createShareToken(issue.id));
+  const create = async () =>
+    setToken(await createShareToken(requireAccount(), issue.id));
   const stop = async () => {
-    await deleteShare(issue.id);
+    await deleteShare(requireAccount(), issue.id);
     setToken(null);
     toast.success(t("stopped"));
-  };
-  const copy = async (link: string) => {
-    await navigator.clipboard.writeText(link);
-    toast.success(t("copied"));
   };
   const reportFailure = () => {
     toast.error(t("failed"));
@@ -58,20 +58,7 @@ export function ShareDialog({ issue, onClose }: ShareDialogProps) {
           <li>{t("hidden")}</li>
           {issue.media.length > 0 && <li>{t("videoLocation")}</li>}
         </ul>
-        {url && (
-          <div className="flex gap-2">
-            <Input
-              readOnly
-              value={url}
-              aria-label={t("link")}
-              onFocus={(event) => event.target.select()}
-            />
-            <Button onClick={() => copy(url).catch(reportFailure)}>
-              <Copy />
-              {t("copy")}
-            </Button>
-          </div>
-        )}
+        {url && <CopyField label={t("link")} value={url} />}
         {isLocal() && <p className="text-status-issue">{t("localOnly")}</p>}
         <DialogFooter>
           {url ? (

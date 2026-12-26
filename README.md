@@ -29,6 +29,8 @@ The records in the screenshots are made up.
   the parts it concerns.
 - **Share an issue:** send your mechanic a link with the symptoms, photos, videos
   and timeline of one issue. It hides your plate, VIN and costs.
+- **AI agents:** connect Claude Code or another agent through MCP. It can look up
+  your records and add services, issues, tasks, photos and videos.
 - **Service brief:** a printable summary of open issues for the workshop.
 - **Backup:** download all records as a JSON file and restore them later.
 - **Sync (optional):** sign in to see the same records on every device.
@@ -90,6 +92,27 @@ has a **Share with mechanic** button. The link needs two more things:
 Anyone with the link can open the page until you choose **Stop sharing**. Photo and
 video addresses already opened keep working for up to two hours after that. Files
 are not part of a backup.
+
+### Let AI agents keep the records
+
+The app includes an [MCP](https://modelcontextprotocol.io) server at `/api/mcp`. It
+needs the account and `SUPABASE_SECRET_KEY` from above. A public address is only
+needed for agents that run on other computers.
+
+1. Sign in, open the menu with your email at the bottom left and choose
+   **AI agents**.
+2. Name the agent and choose **Create key**. The key is shown once.
+3. Copy the command for Claude Code, which looks like this:
+
+   ```bash
+   claude mcp add --transport http c180 https://your-app.example/api/mcp --header "Authorization: Bearer YOUR_KEY"
+   ```
+
+Other clients need the same address and header. Clients that only accept OAuth,
+such as custom connectors on claude.ai, cannot connect yet.
+
+An agent can read, change and delete all your records, so give keys only to tools
+you trust. **Remove access** ends a key at once.
 
 ### Privacy
 
