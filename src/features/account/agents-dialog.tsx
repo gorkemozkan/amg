@@ -92,7 +92,7 @@ export function AgentsDialog({ onClose }: { onClose: () => void }) {
 function NewKey({ agentKey }: { agentKey: string }) {
   const t = useTranslations("agents");
   const address = `${window.location.origin}/api/mcp`;
-  const command = `claude mcp add --transport http c180 ${address} --header "Authorization: Bearer ${agentKey}"`;
+  const command = `claude mcp add --transport http forged ${address} --header "Authorization: Bearer ${agentKey}"`;
 
   return (
     <div className="space-y-3 rounded-lg border p-3">

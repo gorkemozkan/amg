@@ -10,6 +10,7 @@ import { createStarterData, isUntouched } from "./starter-data";
  * while signed in. They never mix, so signing out brings the first ones back.
  */
 const storageKeys = {
+  // From before the app was called Forged. A new key would hide saved records.
   browser: "c180-guide",
   account: "c180-guide-account",
 };

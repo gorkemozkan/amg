@@ -87,5 +87,5 @@ export function BackupMenu() {
 
 function downloadBackup() {
   const content = serializeBackup(useVehicleStore.getState(), new Date());
-  downloadJson(`c180-backup-${today()}.json`, content);
+  downloadJson(`forged-backup-${today()}.json`, content);
 }

@@ -1,4 +1,4 @@
-# amg
+# Forged
 
 An interactive owner's manual for the Mercedes-Benz W204 C180 Kompressor with
 the AMG sport package. Explore the car part by part in 3D, and keep its service
@@ -52,7 +52,7 @@ needed for agents that run on other computers.
 3. Copy the command for Claude Code, which looks like this:
 
    ```bash
-   claude mcp add --transport http c180 https://your-app.example/api/mcp --header "Authorization: Bearer YOUR_KEY"
+   claude mcp add --transport http forged https://your-app.example/api/mcp --header "Authorization: Bearer YOUR_KEY"
    ```
 
 Other clients need the same address and header. Clients that only accept OAuth,

@@ -20,7 +20,7 @@ export function createRecordsHandler(context: ToolContext) {
       registerSharingTools(server, context);
     },
     {
-      serverInfo: { name: "c180-guide", version: packageJson.version },
+      serverInfo: { name: "forged", version: packageJson.version },
       instructions: INSTRUCTIONS,
     },
   );
