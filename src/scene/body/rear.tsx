@@ -1,3 +1,4 @@
+import { mix } from "../core/curve";
 import {
   BothSides,
   Cylinder,
@@ -6,10 +7,9 @@ import {
   Tube,
   type Vec3,
 } from "../core/primitives";
-import { mix } from "./curve";
 import { Badge, NumberPlate } from "./lettering";
 import { OnSkin } from "./on-skin";
-import { onCorner, onRear, onTop } from "./skin";
+import { castToSkin, onCorner, onRear, onTop } from "./skin";
 import { SkinLine, SkinPanel, SkinWalls, trace } from "./skin-panel";
 import { Star } from "./star";
 
@@ -58,6 +58,16 @@ function TailLights() {
   );
 }
 
+/** Over the shoulder of the boot, where neither view shows the skin well. */
+const overShoulder = [0.25, 0.5, 0.75].map((share) => {
+  const [from, to] = [onTop(0.705, -2.14), onRearCorner(34, 0.945)];
+  const inside: Vec3 = [0.45, 0.8, -1.95];
+  return castToSkin(inside, [
+    mix(from[0], to[0], share) - inside[0],
+    mix(from[1], to[1], share) - inside[1],
+    mix(from[2], to[2], share) - inside[2],
+  ]);
+});
 /** Around the boot lid: from the rear window, past the lamp, to the middle. */
 const bootGap = [
   ...trace(
@@ -69,6 +79,7 @@ const bootGap = [
     ],
     onTop,
   ),
+  ...overShoulder,
   ...trace(
     [
       [34, 0.945],
@@ -107,7 +118,7 @@ export function RearEnd() {
     <>
       <TailLights />
       <BothSides>
-        <SkinLine points={bootGap} width={0.005} tone="seam" />
+        <SkinLine points={bootGap} width={0.005} lift={0.002} tone="seam" />
         <SkinPanel name="diffuser" tone="plastic" depth={-0.004} />
         {sensors.map((at) => (
           <OnSkin key={at.join()} at={at}>

@@ -21,6 +21,14 @@ export const interior = {
       failureSigns: "Pas, koltukta boşluk.",
     },
     {
+      id: "dashboard",
+      name: "Torpido ve gösterge paneli",
+      nameEn: "Dashboard",
+      description:
+        "Göstergeleri, müzik sistemini, klima kumandasını ve torpido gözünü taşır.",
+      failureSigns: "Sönen aydınlatma veya piksel, gıcırtı, basmayan tuş.",
+    },
+    {
       id: "air-vents",
       name: "Klima menfezleri",
       nameEn: "Air vents",

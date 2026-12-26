@@ -41,10 +41,15 @@ declare module "@react-three/fiber" {
   }
 }
 
-export function Xray({ strength }: { strength: number }) {
+type XrayProps = Pick<ThreeElement<typeof XrayMaterial>, "userData"> & {
+  strength: number;
+};
+
+export function Xray({ strength, userData }: XrayProps) {
   return (
     <xrayMaterial
       strength={strength}
+      userData={userData}
       transparent
       depthWrite={false}
       side={DoubleSide}

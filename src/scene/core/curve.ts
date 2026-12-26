@@ -58,6 +58,11 @@ export function smoothstep(from: number, to: number, value: number): number {
   return t * t * (3 - 2 * t);
 }
 
+/** Keeps the sign, so rounded shapes work on both sides of zero. */
+export function signedPower(value: number, exponent: number): number {
+  return Math.sign(value) * Math.abs(value) ** exponent;
+}
+
 /** The larger value, with the crossover rounded over `radius`. */
 export function smoothMax(a: number, b: number, radius: number): number {
   const overlap = Math.max(radius - Math.abs(a - b), 0);

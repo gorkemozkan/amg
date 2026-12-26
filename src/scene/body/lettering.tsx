@@ -1,32 +1,10 @@
 import { useMemo } from "react";
-import { CanvasTexture, SRGBColorSpace } from "three";
+import { type Painter, usePainting } from "../core/painting";
 import { PartMaterial } from "../core/part-group";
 import type { Vec3 } from "../core/primitives";
 import { Box } from "../core/primitives";
 import { useSceneState } from "../core/scene-context";
 import { OnSkin } from "./on-skin";
-
-const PIXELS_PER_METRE = 1600;
-
-type Painter = (
-  canvas: CanvasRenderingContext2D,
-  width: number,
-  height: number,
-) => void;
-
-function usePainting(width: number, height: number, paint: Painter) {
-  return useMemo(() => {
-    const canvas = document.createElement("canvas");
-    canvas.width = width * PIXELS_PER_METRE;
-    canvas.height = height * PIXELS_PER_METRE;
-    const context = canvas.getContext("2d");
-    if (context) paint(context, canvas.width, canvas.height);
-    const texture = new CanvasTexture(canvas);
-    texture.colorSpace = SRGBColorSpace;
-    texture.anisotropy = 8;
-    return texture;
-  }, [width, height, paint]);
-}
 
 type BadgeProps = {
   text: string;

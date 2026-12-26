@@ -1,10 +1,18 @@
-import { createContext, type ReactNode, useContext } from "react";
-import { DoubleSide, type Texture } from "three";
+import {
+  createContext,
+  type ReactNode,
+  useContext,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
+import { DoubleSide, type Group } from "three";
 import type { PartId, SystemId } from "@/data/parts";
 import { explodeOffset } from "../close-up/assemblies";
+import { type BakedMesh, bakeMeshes, type Surfacing } from "./bake";
 import { getPartMode, type PartMode } from "./part-mode";
 import { useSceneState } from "./scene-context";
-import { statusColors, type ToneName, tones } from "./tones";
+import { statusColors, tones } from "./tones";
 import { Xray } from "./xray-material";
 
 type Look = {
@@ -57,7 +65,9 @@ export function PartGroup({ partId, systemId, children }: PartGroupProps) {
         position={explodeOffset(partId, scene.closeUp)}
         userData={{ partId, mode }}
       >
-        {children}
+        <Still key={scene.plate} isStill={!scene.closeUp}>
+          {children}
+        </Still>
       </group>
     </LookContext>
   );
@@ -76,22 +86,50 @@ export function CasingGroup({ children }: { children: ReactNode }) {
         isClosed: !xray,
       }}
     >
-      {children}
+      <Still isStill={!closeUp}>{children}</Still>
     </LookContext>
   );
 }
 
-type PartMaterialProps = {
-  tone: ToneName;
-  /** Painted on top; its clear areas stay clear. */
-  map?: Texture;
-};
+type StillProps = { isStill: boolean; children: ReactNode };
+
+/**
+ * Draws a part with as few meshes as possible while nothing on it moves. The
+ * shapes are built once, joined, and dropped. Reload after editing a model.
+ */
+function Still({ isStill, children }: StillProps) {
+  const group = useRef<Group>(null);
+  const [baked, setBaked] = useState<BakedMesh[] | null>(null);
+
+  useLayoutEffect(() => {
+    const meshes = isStill && group.current ? bakeMeshes(group.current) : null;
+    setBaked(meshes);
+    return () => {
+      for (const { geometry } of meshes ?? []) geometry.dispose();
+    };
+  }, [isStill]);
+
+  if (!isStill || !baked) return <group ref={group}>{children}</group>;
+  return baked.map(({ key, geometry, tone, map }) => (
+    <mesh key={key} geometry={geometry}>
+      <PartMaterial tone={tone} map={map} />
+    </mesh>
+  ));
+}
+
+/** `map` is painted on top; its clear areas stay clear. */
+type PartMaterialProps = Surfacing;
 
 export function PartMaterial({ tone, map }: PartMaterialProps) {
   const { mode, isHovered, statusColor, outline, isClosed } =
     useContext(LookContext);
   if (mode === "ghost" || mode === "nearby") {
-    return <Xray strength={isHovered ? 2 : outline} />;
+    return (
+      <Xray
+        strength={isHovered ? 2 : outline}
+        userData={{ tone, map } satisfies Surfacing}
+      />
+    );
   }
 
   const {
@@ -112,12 +150,14 @@ export function PartMaterial({ tone, map }: PartMaterialProps) {
   return (
     <meshPhysicalMaterial
       {...surface}
+      userData={{ tone, map } satisfies Surfacing}
       map={map}
       alphaTest={map ? 0.4 : 0}
       clearcoat={clearcoat}
       clearcoatRoughness={0.06}
       color={baseColor}
       emissive={mode === "highlighted" ? "#4ea3f5" : baseColor}
+      emissiveMap={map}
       emissiveIntensity={glow}
       opacity={opacity}
       transparent={opacity < 1}

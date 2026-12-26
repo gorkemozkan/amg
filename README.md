@@ -19,7 +19,7 @@ The records in the screenshots are made up.
 
 ## What it does
 
-- **Parts guide:** 87 parts in 12 systems. Each one says what it does, how it
+- **Parts guide:** 88 parts in 12 systems. Each one says what it does, how it
   fails and what has been done to it on your car.
 - **X-ray:** see through the body and zoom in on any part, isolate a system, or
   colour the parts by status.

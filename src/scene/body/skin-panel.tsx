@@ -43,6 +43,9 @@ export function SkinWalls({ name, tone, depth }: Required<PanelProps>) {
   );
 }
 
+/** Metres between two points of a line. */
+const STEP = 0.02;
+
 /** Points on the skin along a line drawn in one view of the car. */
 export function trace(
   line: FlatOutline,
@@ -55,8 +58,15 @@ export function trace(
     "catmullrom",
     tension,
   );
-  const steps = Math.max(Math.ceil(path.getLength() / 0.02), 8);
-  return path.getSpacedPoints(steps).map(({ x, y }) => onSkin(x, y));
+  const onPath = (count: number) =>
+    path.getSpacedPoints(count).map(({ x, y }) => onSkin(x, y));
+  // Lines around a corner are drawn in degrees, so measure on the skin.
+  const rough = onPath(8);
+  const length = rough.slice(1).reduce((sum, [x, y, z], index) => {
+    const [fromX, fromY, fromZ] = rough[index];
+    return sum + Math.hypot(x - fromX, y - fromY, z - fromZ);
+  }, 0);
+  return onPath(Math.max(Math.ceil(length / STEP), 8));
 }
 
 type SkinLineProps = {

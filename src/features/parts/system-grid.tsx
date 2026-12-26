@@ -31,6 +31,10 @@ function SystemCard({ system }: { system: System }) {
   const statuses = partsOfSystem(system.id).map((part) =>
     getPartStatus(part.id, data),
   );
+  const highlights = HIGHLIGHTED_STATUSES.map((status) => ({
+    status,
+    count: statuses.filter((item) => item === status).length,
+  })).filter(({ count }) => count > 0);
   const Icon = systemIcons[system.id];
 
   return (
@@ -52,21 +56,21 @@ function SystemCard({ system }: { system: System }) {
             {system.parts.length} parça
           </span>
         </div>
-        <p className="mt-3 mb-4 text-muted-foreground">{system.summary}</p>
-        <div className="mt-auto flex min-h-5 flex-wrap gap-1.5">
-          {HIGHLIGHTED_STATUSES.map((status) => {
-            const count = statuses.filter((item) => item === status).length;
-            if (count === 0) return null;
-            const { label, dotClass } = partStatusDisplay[status];
-            return (
-              <StatusBadge
-                key={status}
-                label={`${count} ${label.toLocaleLowerCase("tr")}`}
-                dotClass={dotClass}
-              />
-            );
-          })}
-        </div>
+        <p className="mt-3 text-muted-foreground">{system.summary}</p>
+        {highlights.length > 0 && (
+          <div className="mt-auto flex flex-wrap gap-1.5 pt-3">
+            {highlights.map(({ status, count }) => {
+              const { label, dotClass } = partStatusDisplay[status];
+              return (
+                <StatusBadge
+                  key={status}
+                  label={`${count} ${label.toLocaleLowerCase("tr")}`}
+                  dotClass={dotClass}
+                />
+              );
+            })}
+          </div>
+        )}
       </CardContent>
     </Card>
   );

@@ -1,6 +1,6 @@
+import { curve, smoothMax, smoothMin, smoothstep } from "../core/curve";
 import type { Vec3 } from "../core/primitives";
 import { AXLE_Z } from "../models/layout";
-import { curve, smoothMax, smoothMin, smoothstep } from "./curve";
 
 /**
  * The outer skin of the car: `skinDistance` is negative inside, zero on the
@@ -65,9 +65,10 @@ function sideX(y: number, z: number): number {
   const fromAxle = Math.min(Math.abs(z - AXLE_Z), Math.abs(z + AXLE_Z));
   const fromArch = Math.hypot(fromAxle, Math.max(y - ARCH.y, 0));
   const flare = 0.014 * (1 - smoothstep(ARCH.radius, 0.5, fromArch));
-  const isSkirt = fromAxle > ARCH.radius ? 1 : 0.4;
+  // Shallower next to the wheels, where the arches bulge.
+  const depth = 0.4 + 0.6 * smoothstep(ARCH.radius, 0.6, fromAxle);
   return (
-    halfWidth(z) + lowerSide(y) * isSkirt + aroundCrease(y - creaseY(z)) + flare
+    halfWidth(z) + lowerSide(y) * depth + aroundCrease(y - creaseY(z)) + flare
   );
 }
 

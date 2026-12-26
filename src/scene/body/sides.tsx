@@ -1,3 +1,4 @@
+import { signedPower } from "../core/curve";
 import { BothSides, Box, Surface, Tube, type Vec3 } from "../core/primitives";
 import { AXLE_Z } from "../models/layout";
 import { Badge } from "./lettering";
@@ -143,6 +144,7 @@ export function PaintedMetal() {
             key={points[0].join()}
             points={points}
             width={0.005}
+            lift={0.002}
             tone="seam"
           />
         ))}
@@ -207,19 +209,18 @@ export function WindowTrim() {
   );
 }
 
-const power = (value: number, exponent: number) =>
-  Math.sign(value) * Math.abs(value) ** exponent;
-
 /** Round in front, flat towards the driver, thinner at the outer end. */
 const mirrorShell = (u: number, v: number): Vec3 => {
   const around = u * Math.PI * 2;
   const up = (v - 0.5) * Math.PI;
-  const across = power(Math.cos(up), 0.75) * power(Math.cos(around), 0.7);
-  const ahead = power(Math.cos(up), 0.75) * power(Math.sin(around), 0.7);
+  const across =
+    signedPower(Math.cos(up), 0.75) * signedPower(Math.cos(around), 0.7);
+  const ahead =
+    signedPower(Math.cos(up), 0.75) * signedPower(Math.sin(around), 0.7);
   const taper = 1 - 0.16 * (across + 1);
   return [
     across * 0.104,
-    power(Math.sin(up), 0.75) * 0.072 * taper + across * 0.004,
+    signedPower(Math.sin(up), 0.75) * 0.072 * taper + across * 0.004,
     ahead * (ahead > 0 ? 0.105 : 0.048) - (across + 1) * 0.014,
   ];
 };

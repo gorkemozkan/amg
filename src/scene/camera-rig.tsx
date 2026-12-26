@@ -2,6 +2,7 @@ import { CameraControls } from "@react-three/drei";
 import { useThree } from "@react-three/fiber";
 import { useEffect, useRef } from "react";
 import { Box3, type Object3D, PerspectiveCamera, Sphere, Vector3 } from "three";
+import type { PartId } from "@/data/parts";
 import { type AssemblyId, framedParts } from "./close-up/assemblies";
 import type { CloseUp } from "./close-up/close-up";
 import type { Selection } from "./core/part-mode";
@@ -52,7 +53,7 @@ export function CameraRig({ selection, closeUp, resetCount }: CameraRigProps) {
     const target = bounds ? fitted(bounds, assembly, explode) : OVERVIEW;
     const direction =
       bounds && systemId
-        ? viewDirection(target.center)
+        ? viewDirection(target.center, partId)
         : startDirection(assembly);
 
     const radius = Math.max(target.radius, MIN_RADIUS);
@@ -135,8 +136,20 @@ function startDirection(assembly: AssemblyId | undefined): Vector3 {
   return (assembly && directions[assembly]) ?? OVERVIEW_DIRECTION;
 }
 
+/** Controls that only show their face from the driver's side. */
+const facingDriver: readonly PartId[] = [
+  "dashboard",
+  "air-vents",
+  "steering-wheel",
+  "cruise-control",
+  "center-console",
+  "gear-selector",
+];
+const FROM_DRIVER = new Vector3(0.12, 0.55, -1).normalize();
+
 /** Looks from the side and end of the car the part is closest to. */
-function viewDirection(center: Vector3): Vector3 {
+function viewDirection(center: Vector3, partId?: PartId): Vector3 {
+  if (partId && facingDriver.includes(partId)) return FROM_DRIVER;
   const side = center.x < -0.05 ? -1 : 1;
   const end = center.z < -0.2 ? -1 : 1;
   return new Vector3(side, 0.55, end * 0.85).normalize();

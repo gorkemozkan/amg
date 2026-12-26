@@ -1,6 +1,6 @@
+import { curve, mix } from "../core/curve";
 import { PartMaterial } from "../core/part-group";
 import { BothSides, Ring, Surface, Tube, type Vec3 } from "../core/primitives";
-import { mix } from "./curve";
 import { NumberPlate } from "./lettering";
 import { OnSkin } from "./on-skin";
 import { grille as grilleOutline } from "./outlines";
@@ -162,6 +162,19 @@ const bars = [
   { height: 0.672, shape: createBar(0.672, 0.008) },
   { height: 0.609, shape: createBar(0.609, 0.022) },
 ];
+const headerTop = curve([
+  [0, 0.782],
+  [0.2, 0.779],
+  [0.36, 0.768],
+  [0.392, 0.758],
+]);
+/** Bright strip from the top blade to just under the edge of the bonnet. */
+const header = (u: number, v: number): Vec3 => {
+  const x = mix(-0.392, 0.392, u);
+  const top = onFront(x, headerTop(Math.abs(x)), -0.004);
+  const [, , bladeZ] = onFront(x, 0.735);
+  return [x, mix(top[1], 0.75, v), mix(top[2], bladeZ - 0.016, v)];
+};
 const frame = grilleOutline
   .filter(([x]) => x >= 0)
   .map(([x, y]) => onFront(x, y));
@@ -178,6 +191,7 @@ export function Grille() {
       {bars.map(({ height, shape }) => (
         <Surface key={height} shape={shape} segments={[48, 16]} tone="silver" />
       ))}
+      <Surface shape={header} segments={[48, 2]} tone="silver" />
       <Star
         at={[0, 0.645, starZ + 0.018]}
         radius={0.088}
