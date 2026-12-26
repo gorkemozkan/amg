@@ -6,8 +6,10 @@ import { FormSheet } from "@/components/form/form-sheet";
 import { PartsField } from "@/components/form/parts-field";
 import { SelectField } from "@/components/form/select-field";
 import { TextField } from "@/components/form/text-field";
+import { deleteMediaFiles } from "@/data/account/issue-media";
 import { deleteRecord, saveIssue } from "@/data/actions";
 import type { Issue } from "@/data/schema";
+import { IssueEventFields } from "./issue-event-fields";
 import {
   issueFormSchema,
   toIssue,
@@ -31,7 +33,10 @@ export function IssueForm({ issue, onClose }: IssueFormProps) {
   });
 
   const handleDelete = () => {
-    if (issue) deleteRecord("issues", issue.id);
+    if (issue) {
+      deleteRecord("issues", issue.id);
+      void deleteMediaFiles(issue.media);
+    }
     toast.success(t("issues.deleted"));
     onClose();
   };
@@ -75,6 +80,7 @@ export function IssueForm({ issue, onClose }: IssueFormProps) {
         description={t("issues.symptomHint")}
         multiline
       />
+      <IssueEventFields control={control} />
       <PartsField
         control={control}
         name="partIds"

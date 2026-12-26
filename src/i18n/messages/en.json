@@ -143,6 +143,10 @@
     "suspects": "Suspects",
     "suspectsHint": "One per line, the most likely first.",
     "suspectsRanked": "Suspects, most likely first",
+    "timeline": "Timeline",
+    "addEvent": "Add event",
+    "eventText": "What happened",
+    "service": "Service",
     "measurements": "Measurements to ask for",
     "severities": {
       "high": "High",
@@ -154,6 +158,40 @@
       "monitoring": "Monitoring",
       "resolved": "Resolved"
     }
+  },
+  "media": {
+    "title": "Photos and videos",
+    "add": "Add photo or video",
+    "uploading": "Uploading…",
+    "caption": "Caption",
+    "captionPlaceholder": "What does it show?",
+    "remove": "Delete file",
+    "removeTitle": "Delete this file?",
+    "removeDescription": "The file is deleted from your account and disappears from the shared link.",
+    "open": "Open full size",
+    "tooLarge": "{name} is larger than 50 MB",
+    "unsupported": "{name} cannot be opened in this browser. Try JPEG, PNG, WebP, MP4, MOV or WebM.",
+    "failed": "{name} could not be uploaded"
+  },
+  "share": {
+    "button": "Share with mechanic",
+    "title": "Share this issue",
+    "hint": "Anyone with the link can see this issue without signing in. Changes you make to the issue show up there too.",
+    "visible": "Shown: everything written in the issue, its photos and videos, the timeline, services on the related parts, model and mileage.",
+    "hidden": "Hidden: licence plate, VIN, workshop names, amounts and invoice details, unless you wrote them in the issue yourself.",
+    "videoLocation": "Location data is removed from photos when you add them. Videos may still contain it.",
+    "localOnly": "The app currently runs on this computer only. Publish it first, or the mechanic cannot open the link.",
+    "create": "Create link",
+    "link": "Link",
+    "copy": "Copy",
+    "copied": "Link copied",
+    "send": "Send",
+    "stop": "Stop sharing",
+    "stopped": "The link is turned off",
+    "failed": "That did not work. Check your connection and try again.",
+    "pageTitle": "Issue report",
+    "unavailable": "This link no longer works",
+    "unavailableHint": "Ask the owner of the car for a new one."
   },
   "tasks": {
     "add": "Add task",

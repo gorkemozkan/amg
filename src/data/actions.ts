@@ -8,6 +8,7 @@ import type {
   VehicleData,
 } from "./schema";
 import {
+  changeIssue,
   removeById,
   upsertById,
   withIssue,
@@ -22,6 +23,13 @@ export function saveServiceRecord(record: ServiceRecord) {
 
 export function saveIssue(issue: Issue) {
   updateRecords((data) => ({ issues: withIssue(data.issues, issue) }));
+}
+
+export function updateIssue(
+  id: string,
+  change: (issue: Issue) => Partial<Issue>,
+) {
+  updateRecords((data) => ({ issues: changeIssue(data.issues, id, change) }));
 }
 
 export function saveTask(task: Task) {

@@ -26,6 +26,13 @@ export function updateRecords(update: Update) {
   sync?.push(update);
 }
 
+/** For work that only makes sense while signed in. */
+export function requireAccount() {
+  const { account } = useAccount.getState();
+  if (!supabase || !account) throw new Error("Not signed in");
+  return { supabase, owner: account.id };
+}
+
 /** Tries again to save what could not be saved, and fetches the newest. */
 export function syncRecords() {
   void sync?.run();

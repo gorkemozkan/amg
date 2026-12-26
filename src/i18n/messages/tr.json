@@ -143,6 +143,10 @@
     "suspects": "Şüpheliler",
     "suspectsHint": "Her satıra bir tane, en güçlüsü üstte.",
     "suspectsRanked": "Şüpheliler, öncelik sırasıyla",
+    "timeline": "Zaman çizelgesi",
+    "addEvent": "Olay ekle",
+    "eventText": "Ne oldu",
+    "service": "Servis",
     "measurements": "Serviste istenecek ölçümler",
     "severities": {
       "high": "Yüksek",
@@ -154,6 +158,40 @@
       "monitoring": "İzleniyor",
       "resolved": "Çözüldü"
     }
+  },
+  "media": {
+    "title": "Fotoğraf ve videolar",
+    "add": "Fotoğraf veya video ekle",
+    "uploading": "Yükleniyor…",
+    "caption": "Açıklama",
+    "captionPlaceholder": "Ne görünüyor?",
+    "remove": "Dosyayı sil",
+    "removeTitle": "Bu dosya silinsin mi?",
+    "removeDescription": "Dosya hesabından silinir ve paylaşılan linkte de görünmez.",
+    "open": "Büyüt",
+    "tooLarge": "{name} 50 MB'tan büyük",
+    "unsupported": "{name} bu tarayıcıda açılamıyor. JPEG, PNG, WebP, MP4, MOV veya WebM dene.",
+    "failed": "{name} yüklenemedi"
+  },
+  "share": {
+    "button": "Ustayla paylaş",
+    "title": "Arızayı paylaş",
+    "hint": "Linki alan herkes giriş yapmadan bu arızayı görür. Arızada yaptığın değişiklikler linkte de görünür.",
+    "visible": "Görünür: arızanın tüm yazıları, fotoğraf ve videoları, zaman çizelgesi, ilgili parçalara yapılan servisler, model ve kilometre.",
+    "hidden": "Görünmez: plaka, şasi no, servis adları, tutarlar ve fatura bilgileri. Bunları arızanın içine kendin yazdıysan görünür.",
+    "videoLocation": "Fotoğraflardaki konum bilgisi yüklenirken silinir. Videolarda kalabilir.",
+    "localOnly": "Uygulama şu an yalnızca bu bilgisayarda çalışıyor. Ustanın linki açabilmesi için yayına alınmış olması gerekir.",
+    "create": "Link oluştur",
+    "link": "Link",
+    "copy": "Kopyala",
+    "copied": "Link kopyalandı",
+    "send": "Gönder",
+    "stop": "Paylaşımı kapat",
+    "stopped": "Link kapatıldı",
+    "failed": "Olmadı. Bağlantını kontrol edip tekrar dene.",
+    "pageTitle": "Arıza bilgisi",
+    "unavailable": "Bu link artık çalışmıyor",
+    "unavailableHint": "Araç sahibinden yeni bir link iste."
   },
   "tasks": {
     "add": "İş ekle",

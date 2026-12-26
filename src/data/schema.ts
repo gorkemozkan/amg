@@ -58,6 +58,14 @@ export const serviceRecordSchema = z.object({
   partIds,
 });
 
+/** A photo or video in the account's private storage. */
+export const issueMediaSchema = z.object({
+  /** Where the file is stored, which also identifies it. */
+  path: z.string(),
+  type: z.enum(["image", "video"]),
+  caption: z.string(),
+});
+
 export const issueSchema = z.object({
   id: z.string(),
   title: z.string(),
@@ -72,6 +80,11 @@ export const issueSchema = z.object({
   notes: z.array(z.string()),
   openQuestions: z.array(z.string()),
   partIds,
+  /** What happened and when. Older records do not have it, nor media. */
+  events: z
+    .array(z.object({ date: partialDate, text: z.string() }))
+    .default([]),
+  media: z.array(issueMediaSchema).default([]),
 });
 
 export const taskCategories = [
@@ -114,6 +127,7 @@ export const vehicleDataSchema = z.object({
 export type Vehicle = z.infer<typeof vehicleSchema>;
 export type ServiceRecord = z.infer<typeof serviceRecordSchema>;
 export type Issue = z.infer<typeof issueSchema>;
+export type IssueMedia = z.infer<typeof issueMediaSchema>;
 export type Task = z.infer<typeof taskSchema>;
 export type PriceNote = z.infer<typeof priceNoteSchema>;
 export type VehicleData = z.infer<typeof vehicleDataSchema>;

@@ -14,6 +14,21 @@ const SUPABASE = `
   create function auth.uid() returns uuid language sql stable as
     $$ select nullif(current_setting('request.uid', true), '')::uuid $$;
   grant usage on schema auth, public to anon, authenticated, service_role;
+  create schema storage;
+  create table storage.buckets (
+    id text primary key, name text, public boolean,
+    file_size_limit bigint, allowed_mime_types text[]
+  );
+  create table storage.objects (
+    bucket_id text references storage.buckets, name text,
+    primary key (bucket_id, name)
+  );
+  alter table storage.objects enable row level security;
+  create function storage.foldername(name text) returns text[]
+    language sql immutable as
+    $$ select (string_to_array(name, '/'))[:cardinality(string_to_array(name, '/')) - 1] $$;
+  grant usage on schema storage to anon, authenticated, service_role;
+  grant all on storage.objects, storage.buckets to anon, authenticated, service_role;
   insert into auth.users values ('${ALICE}'), ('${BOB}');
 `;
 

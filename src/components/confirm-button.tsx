@@ -1,4 +1,5 @@
 import { useTranslations } from "next-intl";
+import type { ReactNode } from "react";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -13,6 +14,8 @@ import {
 import { Button } from "@/components/ui/button";
 
 type ConfirmButtonProps = {
+  /** Shown instead of the label where space is tight. */
+  icon?: ReactNode;
   label: string;
   title: string;
   description: string;
@@ -21,6 +24,7 @@ type ConfirmButtonProps = {
 
 /** A destructive button that asks before it acts. */
 export function ConfirmButton({
+  icon,
   label,
   title,
   description,
@@ -30,9 +34,20 @@ export function ConfirmButton({
   return (
     <AlertDialog>
       <AlertDialogTrigger asChild>
-        <Button type="button" variant="destructive">
-          {label}
-        </Button>
+        {icon ? (
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon-sm"
+            aria-label={label}
+          >
+            {icon}
+          </Button>
+        ) : (
+          <Button type="button" variant="destructive">
+            {label}
+          </Button>
+        )}
       </AlertDialogTrigger>
       <AlertDialogContent>
         <AlertDialogHeader>

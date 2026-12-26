@@ -1,5 +1,6 @@
+import type { Control } from "react-hook-form";
 import { z } from "zod";
-import { type Issue, issueSchema, partIds } from "@/data/schema";
+import { type Issue, issueSchema, partIds, partialDate } from "@/data/schema";
 import {
   joinLines,
   optionalText,
@@ -18,8 +19,15 @@ export const issueFormSchema = z.object({
   measurements: textLines,
   notes: textLines,
   openQuestions: textLines,
+  events: z.array(z.object({ date: partialDate, text: requiredText })),
   partIds,
 });
+
+export type IssueControl = Control<
+  IssueFormValues,
+  unknown,
+  z.output<typeof issueFormSchema>
+>;
 
 export type IssueFormValues = z.input<typeof issueFormSchema>;
 
@@ -35,6 +43,7 @@ export function toIssueFormValues(issue?: Issue): IssueFormValues {
     measurements: joinLines(issue?.measurements.map(({ name }) => name) ?? []),
     notes: joinLines(issue?.notes ?? []),
     openQuestions: joinLines(issue?.openQuestions ?? []),
+    events: issue?.events ?? [],
     partIds: issue?.partIds ?? [],
   };
 }
@@ -50,6 +59,7 @@ export function toIssue(
   return {
     ...values,
     id: existing?.id ?? crypto.randomUUID(),
+    media: existing?.media ?? [],
     measurements: values.measurements.map((name) => ({
       name,
       done: doneNames.has(name),

@@ -2,12 +2,8 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
-import { AppSidebar } from "@/components/layout/app-sidebar";
-import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { RecordsConnection } from "@/data/records-connection";
-import { RecordForms } from "@/features/record-forms/record-forms";
 import { routing } from "@/i18n/routing";
 import "../globals.css";
 
@@ -45,12 +41,7 @@ export default async function RootLayout({
       <body>
         <NextIntlClientProvider>
           <TooltipProvider>
-            <SidebarProvider>
-              <AppSidebar />
-              <SidebarInset className="min-w-0">{children}</SidebarInset>
-            </SidebarProvider>
-            <RecordsConnection />
-            <RecordForms />
+            {children}
             <Toaster />
           </TooltipProvider>
         </NextIntlClientProvider>
