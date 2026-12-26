@@ -12,13 +12,6 @@ history, issues, tasks and costs linked to those parts.
 | **Timing chain** | **Thermostat** |
 | ![Timing chain around the crank and cam sprockets](docs/screenshots/timing-chain.jpg) | ![Thermostat with a linked issue and task](docs/screenshots/thermostat.jpg) |
 
-## Your data
-
-Records stay in your browser's local storage unless you connect a database.
-Clearing the browser's data deletes them, so download a backup now and then.
-Backups contain your plate and VIN: do not commit them. The default backup file
-name and the `private/` folder are already in `.gitignore`.
-
 ## Use it on several devices
 
 With a free [Supabase](https://supabase.com) project, the records live in your
