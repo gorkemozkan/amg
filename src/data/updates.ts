@@ -32,6 +32,17 @@ export function withServiceRecord(
   };
 }
 
+/** Changes one issue as it is now, so edits made elsewhere are kept. */
+export function changeIssue(
+  issues: Issue[],
+  id: string,
+  change: (issue: Issue) => Partial<Issue>,
+): Issue[] {
+  return issues.map((issue) =>
+    issue.id === id ? { ...issue, ...change(issue) } : issue,
+  );
+}
+
 /** Resolved issues go last, the rest are ordered by severity. */
 export function withIssue(issues: Issue[], issue: Issue): Issue[] {
   const rank = ({ status, severity }: Issue) =>

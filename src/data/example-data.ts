@@ -138,6 +138,23 @@ export function createExampleData(locale: Locale): VehicleData {
         notes: [],
         openQuestions: [],
         partIds: ["thermostat"],
+        events: [
+          {
+            date: "2025-09-28",
+            text: say(
+              "Uzun yolda ibre 75 °C civarında kaldı.",
+              "On a long drive the gauge stayed around 75 °C.",
+            ),
+          },
+          {
+            date: "2025-09",
+            text: say(
+              "Kalorifer geç ısınmaya başladı.",
+              "The heater started to take longer to warm up.",
+            ),
+          },
+        ],
+        media: [],
       },
       {
         id: "example-exhaust-rattle",
@@ -157,6 +174,8 @@ export function createExampleData(locale: Locale): VehicleData {
         notes: [],
         openQuestions: [],
         partIds: ["exhaust-pipes"],
+        events: [],
+        media: [],
       },
       {
         id: "example-brake-squeal",
@@ -177,6 +196,8 @@ export function createExampleData(locale: Locale): VehicleData {
         ],
         openQuestions: [],
         partIds: ["brake-calipers"],
+        events: [],
+        media: [],
       },
     ],
     tasks: [

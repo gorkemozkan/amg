@@ -27,6 +27,8 @@ The records in the screenshots are made up.
   exhaust. Run them, take them apart, and follow the air, oil, coolant and power.
 - **Records:** services, issues, tasks, costs and price notes, each linked to
   the parts it concerns.
+- **Share an issue:** send your mechanic a link with the symptoms, photos, videos
+  and timeline of one issue. It hides your plate, VIN and costs.
 - **Service brief:** a printable summary of open issues for the workshop.
 - **Backup:** download all records as a JSON file and restore them later.
 - **Sync (optional):** sign in to see the same records on every device.
@@ -74,6 +76,22 @@ account and every device shows the same ones.
 3. Copy `.env.example` to `.env.local`, fill in the values and restart the app.
 4. Choose **Sign in** at the bottom left. The first time, the records in your
    browser are copied to your account.
+
+### Share an issue with your mechanic
+
+Once you are signed in, each issue takes photos and videos (up to 50 MB each) and
+has a **Share with mechanic** button. The link needs two more things:
+
+- `SUPABASE_SECRET_KEY` in the environment. Only the server reads it; never put it
+  in a variable that starts with `NEXT_PUBLIC_`.
+- A public address. Host the app, for example on [Vercel](https://vercel.com),
+  with the same three variables.
+
+Anyone with the link can open the page until you choose **Stop sharing**. Photo and
+video addresses already opened keep working for up to two hours after that. Files
+are not part of a backup.
+
+### Privacy
 
 Row level security keeps each account's records private, also when someone else
 has the public key.
