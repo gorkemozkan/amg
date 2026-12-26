@@ -6,16 +6,16 @@ const data = createExampleData("en");
 const [issue] = data.issues;
 const [service] = data.serviceRecords;
 
-it("adds services on the same parts to the timeline, newest first", () => {
+it("adds services on the same parts to the timeline, oldest first", () => {
   const related = { ...service, partIds: issue.partIds };
   const shared = toSharedIssue(
     { ...data, serviceRecords: [related, ...data.serviceRecords] },
     issue.id,
   );
   expect(shared?.timeline.map(({ kind, date }) => [kind, date])).toEqual([
-    ["service", "2025-10-04"],
-    ["event", "2025-09-28"],
     ["event", "2025-09"],
+    ["event", "2025-09-28"],
+    ["service", "2025-10-04"],
   ]);
 });
 

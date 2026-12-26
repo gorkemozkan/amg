@@ -27,7 +27,8 @@ export function getPartStatus(
   if (linkedIssues.some((issue) => issue.status === "monitoring")) {
     return "monitoring";
   }
-  if (tasks.some((task) => !task.done && isLinked(task))) return "task";
+  if (tasks.some((task) => task.status !== "done" && isLinked(task)))
+    return "task";
   if (serviceRecords.some(isLinked)) return "serviced";
   return "none";
 }

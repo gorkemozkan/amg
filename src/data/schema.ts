@@ -95,14 +95,25 @@ export const taskCategories = [
   "cleaning",
 ] as const;
 
+/** The columns of the board, in order. */
+export const taskStatuses = ["backlog", "next", "inProgress", "done"] as const;
+
 export const taskSchema = z.object({
   id: z.string(),
   title: z.string(),
   category: z.enum(taskCategories),
-  isNext: z.boolean(),
-  done: z.boolean(),
+  status: z.enum(taskStatuses),
   partIds,
 });
+
+/** Saved records and backups from before 1.3 have two flags, not a status. */
+const savedTaskSchema = z.preprocess((task) => {
+  if (typeof task !== "object" || task === null || "status" in task) {
+    return task;
+  }
+  const { done, isNext, ...rest } = task as Record<string, unknown>;
+  return { ...rest, status: done ? "done" : isNext ? "next" : "backlog" };
+}, taskSchema);
 
 export const priceNoteSchema = z.object({
   id: z.string(),
@@ -119,7 +130,7 @@ export const vehicleDataSchema = z.object({
   vehicle: vehicleSchema,
   serviceRecords: z.array(serviceRecordSchema),
   issues: z.array(issueSchema),
-  tasks: z.array(taskSchema),
+  tasks: z.array(savedTaskSchema),
   priceNotes: z.array(priceNoteSchema),
   qualityRules: z.array(z.string()),
 });
@@ -129,5 +140,6 @@ export type ServiceRecord = z.infer<typeof serviceRecordSchema>;
 export type Issue = z.infer<typeof issueSchema>;
 export type IssueMedia = z.infer<typeof issueMediaSchema>;
 export type Task = z.infer<typeof taskSchema>;
+export type TaskStatus = Task["status"];
 export type PriceNote = z.infer<typeof priceNoteSchema>;
 export type VehicleData = z.infer<typeof vehicleDataSchema>;

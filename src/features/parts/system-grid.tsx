@@ -20,7 +20,7 @@ const HIGHLIGHTED_STATUSES: PartStatus[] = [
 
 export function SystemGrid() {
   return (
-    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-1">
+    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
       {systems.map((system) => (
         <SystemCard key={system.id} system={system} />
       ))}

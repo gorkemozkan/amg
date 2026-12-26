@@ -23,7 +23,7 @@ export default function IssuesPage() {
           <Button asChild variant="outline" size="sm">
             <Link href="/issues/brief">
               <ClipboardList />
-              {t("brief.title")}
+              <span className="max-sm:sr-only">{t("brief.title")}</span>
             </Link>
           </Button>
           <AddRecordButton kind="issue" label={t("issues.add")} />

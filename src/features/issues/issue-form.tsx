@@ -1,4 +1,5 @@
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
@@ -20,6 +21,7 @@ type IssueFormProps = { issue?: Issue; onClose: () => void };
 
 export function IssueForm({ issue, onClose }: IssueFormProps) {
   const t = useTranslations();
+  const router = useRouter();
   const form = useForm({
     resolver: zodResolver(issueFormSchema),
     defaultValues: toIssueFormValues(issue),
@@ -36,6 +38,7 @@ export function IssueForm({ issue, onClose }: IssueFormProps) {
     if (issue) {
       deleteRecord("issues", issue.id);
       void deleteMediaFiles(issue.media);
+      router.push("/issues"); // The issue's own page is gone.
     }
     toast.success(t("issues.deleted"));
     onClose();

@@ -9,6 +9,7 @@ import { SpecList } from "@/components/spec-list";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { spentByMonth } from "@/data/costs";
+import { getUpcomingTasks } from "@/data/upcoming-tasks";
 import { useVehicleStore } from "@/data/vehicle-store";
 import { MonthlyChart } from "@/features/costs/monthly-chart";
 import { IssueRow } from "@/features/issues/issue-row";
@@ -26,7 +27,7 @@ export function Overview() {
   const format = useFormat();
   const { vehicle, issues, tasks, serviceRecords } = useVehicleStore();
   const activeIssues = issues.filter((issue) => issue.status !== "resolved");
-  const nextTasks = tasks.filter((task) => task.isNext && !task.done);
+  const nextTasks = getUpcomingTasks(tasks);
 
   return (
     <div className="space-y-4">

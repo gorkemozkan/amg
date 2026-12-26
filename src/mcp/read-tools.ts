@@ -45,8 +45,8 @@ export function registerReadTools(server: McpServer, context: ToolContext) {
             partIds,
           })),
         openTasks: data.tasks
-          .filter(({ done }) => !done)
-          .map(({ id, title, isNext }) => ({ id, title, isNext })),
+          .filter(({ status }) => status !== "done")
+          .map(({ id, title, status }) => ({ id, title, status })),
         recentServices: data.serviceRecords
           .slice(0, 5)
           .map(({ id, title, date, total }) => ({ id, title, date, total })),

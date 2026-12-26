@@ -6,6 +6,7 @@ import type { ReactNode } from "react";
 import { EmptyNote } from "@/components/empty-note";
 import { NoteList } from "@/components/note-list";
 import type { Issue } from "@/data/schema";
+import { getUpcomingTasks } from "@/data/upcoming-tasks";
 import { useVehicleStore } from "@/data/vehicle-store";
 import { useFormat } from "@/lib/format";
 
@@ -18,7 +19,7 @@ export function ServiceBrief() {
   const { vehicle, issues, tasks, serviceRecords } = useVehicleStore();
   const { mileage } = vehicle;
   const activeIssues = issues.filter((issue) => issue.status !== "resolved");
-  const nextTasks = tasks.filter((task) => task.isNext && !task.done);
+  const nextTasks = getUpcomingTasks(tasks);
 
   return (
     <article className="mx-auto max-w-3xl space-y-8 text-sm">

@@ -1,11 +1,17 @@
 import { create } from "zustand";
-import type { Issue, PriceNote, ServiceRecord, Task } from "@/data/schema";
+import type {
+  Issue,
+  PriceNote,
+  ServiceRecord,
+  Task,
+  TaskStatus,
+} from "@/data/schema";
 import type { ServiceDraft } from "@/features/service/service-form";
 
 export type RecordForm =
   | { kind: "service"; record?: ServiceRecord; draft?: ServiceDraft }
   | { kind: "issue"; record?: Issue }
-  | { kind: "task"; record?: Task }
+  | { kind: "task"; record?: Task; status?: TaskStatus }
   | { kind: "price-note"; record?: PriceNote }
   | { kind: "quality-rules" }
   | { kind: "mileage" }

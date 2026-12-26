@@ -26,7 +26,9 @@ export function RecordForms() {
     case "issue":
       return <IssueForm issue={form.record} onClose={onClose} />;
     case "task":
-      return <TaskForm task={form.record} onClose={onClose} />;
+      return (
+        <TaskForm task={form.record} status={form.status} onClose={onClose} />
+      );
     case "price-note":
       return <PriceNoteForm note={form.record} onClose={onClose} />;
     case "quality-rules":

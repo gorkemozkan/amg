@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import { StatusBadge } from "@/components/status-badge";
 import { totalSpent } from "@/data/costs";
+import { getUpcomingTasks } from "@/data/upcoming-tasks";
 import { useVehicleStore } from "@/data/vehicle-store";
 import { EditRecordButton } from "@/features/record-forms/record-form-buttons";
 import { useFormat } from "@/lib/format";
@@ -17,8 +18,7 @@ export function OverviewStats() {
   const urgentIssues = activeIssues.filter(
     (issue) => issue.severity === "high",
   );
-  const openTasks = tasks.filter((task) => !task.done);
-  const nextTasks = openTasks.filter((task) => task.isNext);
+  const openTasks = tasks.filter((task) => task.status !== "done");
   const paidRecords = serviceRecords.filter((record) => record.total !== null);
 
   return (
@@ -57,7 +57,7 @@ export function OverviewStats() {
         href="/tasks"
         label={t("openTasks")}
         value={String(openTasks.length)}
-        detail={t("tasksNext", { count: nextTasks.length })}
+        detail={t("tasksNext", { count: getUpcomingTasks(tasks).length })}
       />
       <StatCard
         href="/costs"

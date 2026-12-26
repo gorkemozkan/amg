@@ -24,9 +24,12 @@ export function AccountMenu() {
   if (!account) {
     return (
       <>
-        <SidebarMenuButton onClick={() => setIsSigningIn(true)}>
+        <SidebarMenuButton
+          tooltip={t("account.signIn")}
+          onClick={() => setIsSigningIn(true)}
+        >
           <LogIn />
-          {t("account.signIn")}
+          <span>{t("account.signIn")}</span>
         </SidebarMenuButton>
         {isSigningIn && <SignInDialog onClose={() => setIsSigningIn(false)} />}
       </>
@@ -37,12 +40,12 @@ export function AccountMenu() {
     <>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <SidebarMenuButton>
+          <SidebarMenuButton tooltip={account.email}>
             <CircleUser />
             <span className="truncate">{account.email}</span>
           </SidebarMenuButton>
         </DropdownMenuTrigger>
-        <DropdownMenuContent side="top" align="start">
+        <DropdownMenuContent side="top" align="start" className="w-auto">
           <DropdownMenuItem onSelect={() => setIsManagingAgents(true)}>
             <Bot />
             {t("agents.title")}

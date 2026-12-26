@@ -9,8 +9,7 @@ const task = (id: string): Task => ({
   id,
   title: id,
   category: "mechanical",
-  isNext: false,
-  done: false,
+  status: "backlog",
   partIds: [],
 });
 const addTask = (id: string) => (data: VehicleData) => ({

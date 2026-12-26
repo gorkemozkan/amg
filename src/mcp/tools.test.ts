@@ -109,7 +109,7 @@ it.each([
     "Unknown part id: wing",
   ],
   ["a missing field", "save_issue", { title: "Noise" }, "severity"],
-  ["an unknown id", "save_task", { id: "gone", done: true }, "gone"],
+  ["an unknown id", "save_task", { id: "gone", status: "done" }, "gone"],
 ])("explains %s and saves nothing", async (_case, tool, args, message) => {
   const before = stored;
   const { isError, text } = await callTool(tool, args);

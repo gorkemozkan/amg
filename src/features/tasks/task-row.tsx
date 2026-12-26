@@ -1,69 +1,40 @@
-"use client";
-
-import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { toast } from "sonner";
 import { Checkbox } from "@/components/ui/checkbox";
-import { saveTask } from "@/data/actions";
-import { findPart, partPath } from "@/data/parts";
 import type { Task } from "@/data/schema";
-import { EditRecordButton } from "@/features/record-forms/record-form-buttons";
 import { openRecordForm } from "@/features/record-forms/record-form-store";
 import { cn } from "@/lib/utils";
+import { useMoveTask } from "./use-move-task";
 
+/** A task in a short list, outside the board. */
 export function TaskRow({ task }: { task: Task }) {
-  const t = useTranslations();
-  const [firstPartId] = task.partIds;
-  const part = firstPartId && findPart(firstPartId);
-
-  const finish = () => {
-    saveTask({ ...task, done: true });
-    toast.success(t("tasks.finishedToast"), {
-      description: task.title,
-      action: {
-        label: t("tasks.recordService"),
-        onClick: () => recordAsService(task),
-      },
-      cancel: { label: t("tasks.undo"), onClick: () => reopenTask(task) },
-    });
-  };
+  const t = useTranslations("tasks");
+  const moveTask = useMoveTask();
+  const isDone = task.status === "done";
 
   return (
-    <li className="-mx-2 flex min-h-10 items-center gap-3 rounded-md px-2 text-sm transition-colors hover:bg-accent">
+    <li className="-mx-2 flex items-center gap-3 rounded-md px-2 text-sm transition-colors hover:bg-accent">
       <Checkbox
-        checked={task.done}
-        onCheckedChange={() => (task.done ? reopenTask(task) : finish())}
-        aria-label={t("tasks.finished", { title: task.title })}
+        checked={isDone}
+        onCheckedChange={() =>
+          moveTask(task, { status: isDone ? "backlog" : "done" })
+        }
+        aria-label={t("finished", { title: task.title })}
       />
-      <span
+      <button
+        type="button"
+        onClick={() => openRecordForm({ kind: "task", record: task })}
         className={cn(
-          "min-w-0 flex-1",
-          task.done && "text-muted-foreground line-through",
+          "min-h-10 min-w-0 flex-1 py-2 text-left",
+          isDone && "text-muted-foreground line-through",
         )}
       >
-        {part ? (
-          <Link href={partPath(part)} className="block py-2">
-            {task.title}
-          </Link>
-        ) : (
-          task.title
-        )}
-      </span>
-      <EditRecordButton
-        form={{ kind: "task", record: task }}
-        label={t("common.editRecord", { title: task.title })}
-      />
+        {task.title}
+      </button>
+      {task.status === "inProgress" && (
+        <span className="shrink-0 text-muted-foreground text-xs">
+          {t("statuses.inProgress")}
+        </span>
+      )}
     </li>
   );
-}
-
-function reopenTask(task: Task) {
-  saveTask({ ...task, done: false });
-}
-
-function recordAsService({ title, partIds }: Task) {
-  openRecordForm({
-    kind: "service",
-    draft: { title, partIds, items: [{ name: title }] },
-  });
 }

@@ -40,12 +40,12 @@ export function BackupMenu() {
     <>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <SidebarMenuButton>
+          <SidebarMenuButton tooltip={t("menu")}>
             <DatabaseBackup />
-            {t("menu")}
+            <span>{t("menu")}</span>
           </SidebarMenuButton>
         </DropdownMenuTrigger>
-        <DropdownMenuContent side="top" align="start">
+        <DropdownMenuContent side="top" align="start" className="w-auto">
           <DropdownMenuItem
             onSelect={() => {
               downloadBackup();

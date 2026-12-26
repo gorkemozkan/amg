@@ -3,43 +3,49 @@ import { useTranslations } from "next-intl";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
-import { CheckboxField } from "@/components/form/checkbox-field";
 import { FormSheet } from "@/components/form/form-sheet";
 import { PartsField } from "@/components/form/parts-field";
 import { SelectField } from "@/components/form/select-field";
 import { TextField } from "@/components/form/text-field";
 import { deleteRecord, saveTask } from "@/data/actions";
-import { partIds, type Task, taskCategories } from "@/data/schema";
+import {
+  partIds,
+  type Task,
+  type TaskStatus,
+  taskCategories,
+  taskStatuses,
+} from "@/data/schema";
 import { requiredText } from "@/lib/form-fields";
 
 const taskFormSchema = z.object({
   title: requiredText,
   category: z.enum(taskCategories),
-  isNext: z.boolean(),
+  status: z.enum(taskStatuses),
   partIds,
 });
 
-type TaskFormProps = { task?: Task; onClose: () => void };
+type TaskFormProps = {
+  task?: Task;
+  /** The column a new task starts in. */
+  status?: TaskStatus;
+  onClose: () => void;
+};
 
-export function TaskForm({ task, onClose }: TaskFormProps) {
+export function TaskForm({ task, status = "backlog", onClose }: TaskFormProps) {
   const t = useTranslations();
   const form = useForm({
     resolver: zodResolver(taskFormSchema),
     defaultValues: {
       title: task?.title ?? "",
       category: task?.category ?? "mechanical",
-      isNext: task?.isNext ?? false,
+      status: task?.status ?? status,
       partIds: task?.partIds ?? [],
     },
   });
   const { control } = form;
 
   const handleSubmit = form.handleSubmit((values) => {
-    saveTask({
-      ...values,
-      id: task?.id ?? crypto.randomUUID(),
-      done: task?.done ?? false,
-    });
+    saveTask({ ...values, id: task?.id ?? crypto.randomUUID() });
     toast.success(t("tasks.saved"));
     onClose();
   });
@@ -60,19 +66,24 @@ export function TaskForm({ task, onClose }: TaskFormProps) {
       onDelete={task && handleDelete}
     >
       <TextField control={control} name="title" label={t("tasks.title")} />
-      <SelectField
-        control={control}
-        name="category"
-        label={t("tasks.category")}
-        options={Object.fromEntries(
-          taskCategories.map((id) => [id, t(`tasks.categories.${id}`)]),
-        )}
-      />
-      <CheckboxField
-        control={control}
-        name="isNext"
-        label={t("tasks.moveNext")}
-      />
+      <div className="grid gap-5 sm:grid-cols-2">
+        <SelectField
+          control={control}
+          name="status"
+          label={t("tasks.status")}
+          options={Object.fromEntries(
+            taskStatuses.map((id) => [id, t(`tasks.statuses.${id}`)]),
+          )}
+        />
+        <SelectField
+          control={control}
+          name="category"
+          label={t("tasks.category")}
+          options={Object.fromEntries(
+            taskCategories.map((id) => [id, t(`tasks.categories.${id}`)]),
+          )}
+        />
+      </div>
       <PartsField
         control={control}
         name="partIds"

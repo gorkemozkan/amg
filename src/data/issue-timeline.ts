@@ -8,14 +8,15 @@ export type TimelineEntry = {
   mileage?: ServiceRecord["mileage"];
 };
 
-/** The issue's own events and the services on its parts, newest first. */
+/** The issue's own events and the services on its parts, oldest first. */
 export function getIssueTimeline(
   issue: Issue,
   serviceRecords: ServiceRecord[],
 ): TimelineEntry[] {
-  const events = issue.events.map(
-    ({ date, text }): TimelineEntry => ({ kind: "event", date, text }),
-  );
+  // Events are saved newest first.
+  const events = issue.events
+    .toReversed()
+    .map(({ date, text }): TimelineEntry => ({ kind: "event", date, text }));
   const services = serviceRecords
     .filter(({ partIds }) => partIds.some((id) => issue.partIds.includes(id)))
     .map(
@@ -27,5 +28,5 @@ export function getIssueTimeline(
         mileage,
       }),
     );
-  return [...events, ...services].sort((a, b) => b.date.localeCompare(a.date));
+  return [...events, ...services].sort((a, b) => a.date.localeCompare(b.date));
 }

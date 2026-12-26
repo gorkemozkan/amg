@@ -7,7 +7,7 @@ import { severityDotClasses } from "./issue-display";
 export function IssueRow({ issue }: { issue: Issue }) {
   const t = useTranslations("issues");
   return (
-    <LinkRow href={`/issues#${issue.id}`}>
+    <LinkRow href={`/issues/${issue.id}`}>
       <StatusDot
         label={t(`severities.${issue.severity}`)}
         dotClass={severityDotClasses[issue.severity]}

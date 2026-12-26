@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { AppSidebar } from "@/components/layout/app-sidebar";
-import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
+import { AppSidebarProvider } from "@/components/layout/app-sidebar-provider";
+import { SidebarInset } from "@/components/ui/sidebar";
 import { RecordsConnection } from "@/data/records-connection";
 import { RecordForms } from "@/features/record-forms/record-forms";
 
@@ -8,10 +9,10 @@ import { RecordForms } from "@/features/record-forms/record-forms";
 export default function AppLayout({ children }: { children: ReactNode }) {
   return (
     <>
-      <SidebarProvider>
+      <AppSidebarProvider>
         <AppSidebar />
         <SidebarInset className="min-w-0">{children}</SidebarInset>
-      </SidebarProvider>
+      </AppSidebarProvider>
       <RecordsConnection />
       <RecordForms />
     </>

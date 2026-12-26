@@ -68,12 +68,12 @@ export function Explorer() {
     <section
       aria-label={t("scene")}
       className={cn(
-        "flex min-w-0 flex-col border-b bg-background lg:flex-1 lg:border-b-0",
-        // The controls would leave no room for the panel on a phone.
-        !closeUp && "max-lg:sticky max-lg:top-14 max-lg:z-5",
+        "border-b bg-background",
+        // The controls of a close-up would leave no room for the content.
+        !closeUp && "sticky top-14 z-5",
       )}
     >
-      <div className="relative h-[46svh] bg-[radial-gradient(circle_at_50%_40%,var(--muted),var(--background)_70%)] lg:h-auto lg:min-h-0 lg:flex-1">
+      <div className="relative h-[46svh] lg:h-[56svh] bg-[radial-gradient(circle_at_50%_40%,var(--muted),var(--background)_70%)]">
         <div className="absolute inset-0">
           <VehicleScene
             state={{

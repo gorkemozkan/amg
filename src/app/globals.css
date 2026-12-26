@@ -17,6 +17,11 @@
   --color-status-task: var(--status-task);
   --color-status-serviced: var(--status-serviced);
   --color-status-none: var(--status-none);
+  --color-category-mechanical: var(--category-mechanical);
+  --color-category-exterior: var(--category-exterior);
+  --color-category-interior: var(--category-interior);
+  --color-category-electrical: var(--category-electrical);
+  --color-category-cleaning: var(--category-cleaning);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -86,6 +91,11 @@
   --status-task: oklch(0.7 0.14 245);
   --status-serviced: oklch(0.75 0.15 155);
   --status-none: oklch(0.45 0 0);
+  --category-mechanical: oklch(0.78 0.11 250);
+  --category-exterior: oklch(0.8 0.12 160);
+  --category-interior: oklch(0.8 0.1 310);
+  --category-electrical: oklch(0.85 0.13 90);
+  --category-cleaning: oklch(0.82 0.09 210);
 }
 
 /* Paper needs dark text on white. */
@@ -107,8 +117,11 @@
   }
   html {
     @apply font-sans;
+    /* A little larger than usual; everything measured in rem grows along. */
+    font-size: 112.5%;
     color-scheme: dark;
     @media print {
+      font-size: 100%;
       color-scheme: light;
     }
   }

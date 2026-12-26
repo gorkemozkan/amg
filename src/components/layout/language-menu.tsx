@@ -33,12 +33,12 @@ export function LanguageMenu() {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <SidebarMenuButton aria-label={t("language")}>
+        <SidebarMenuButton aria-label={t("language")} tooltip={t("language")}>
           <Languages />
-          {languageNames[locale]}
+          <span>{languageNames[locale]}</span>
         </SidebarMenuButton>
       </DropdownMenuTrigger>
-      <DropdownMenuContent side="top" align="start">
+      <DropdownMenuContent side="top" align="start" className="w-auto">
         <DropdownMenuRadioGroup value={locale} onValueChange={switchTo}>
           {routing.locales.map((option) => (
             <DropdownMenuRadioItem key={option} value={option} lang={option}>

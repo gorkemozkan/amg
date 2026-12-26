@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { parseBackup, serializeBackup } from "./backup";
 import { createExampleData } from "./example-data";
-import type { Issue, ServiceRecord } from "./schema";
+import { type Issue, type ServiceRecord, vehicleDataSchema } from "./schema";
 import { createStarterData } from "./starter-data";
-import { removeById, withIssue, withServiceRecord } from "./updates";
+import { moveTask, removeById, withIssue, withServiceRecord } from "./updates";
 
 const exampleData = createExampleData("en");
 const starterData = createStarterData("en");
@@ -56,6 +56,42 @@ describe("withIssue", () => {
 it("removes a record by id", () => {
   const [first, ...rest] = exampleData.tasks;
   expect(removeById(exampleData.tasks, first.id)).toEqual(rest);
+});
+
+describe("moveTask", () => {
+  const [first, second, third] = exampleData.tasks;
+
+  it("places a task before another one", () => {
+    const place = { status: second.status, beforeId: second.id };
+    const tasks = moveTask(exampleData.tasks, third.id, place);
+    expect(tasks.slice(0, 3)).toEqual([
+      first,
+      { ...third, status: second.status },
+      second,
+    ]);
+  });
+
+  it("places it last without a neighbour", () => {
+    const tasks = moveTask(exampleData.tasks, first.id, { status: "done" });
+    expect(tasks).toHaveLength(exampleData.tasks.length);
+    expect(tasks.at(-1)).toEqual({ ...first, status: "done" });
+  });
+
+  it("ignores a task that was deleted meanwhile", () => {
+    expect(moveTask(exampleData.tasks, "gone", { status: "done" })).toBe(
+      exampleData.tasks,
+    );
+  });
+});
+
+it.each([
+  [{ isNext: false, done: false }, "backlog"],
+  [{ isNext: true, done: false }, "next"],
+  [{ isNext: true, done: true }, "done"],
+])("reads tasks saved before 1.3: %j", (flags, status) => {
+  const { status: _, ...task } = exampleData.tasks[0];
+  const old = { ...exampleData, tasks: [{ ...task, ...flags }] };
+  expect(vehicleDataSchema.parse(old).tasks).toEqual([{ ...task, status }]);
 });
 
 describe("backup", () => {

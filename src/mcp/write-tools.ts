@@ -67,7 +67,7 @@ const emptyIssue = {
   openQuestions: [],
   partIds: [],
 };
-const emptyTask = { isNext: false, done: false, partIds: [] };
+const emptyTask = { status: "backlog", partIds: [] };
 const emptyPriceNote = {
   range: null,
   estimated: false,
@@ -169,7 +169,7 @@ export function registerWriteTools(server: McpServer, context: ToolContext) {
     {
       title: "Save task",
       description:
-        "Adds or changes something to be done. A new one needs title and category. Set done to true to complete it.",
+        "Adds or changes something to be done. A new one needs title and category. New ones start in the backlog. Move one over the board with status: backlog, next, inProgress, done.",
       inputSchema: taskInput,
     },
     async (input) => {

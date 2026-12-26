@@ -14,6 +14,7 @@ export default function TasksPage() {
   const t = useTranslations();
   return (
     <Page
+      fullWidth
       title={t("nav.tasks")}
       action={<AddRecordButton kind="task" label={t("tasks.add")} />}
     >

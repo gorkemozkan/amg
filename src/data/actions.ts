@@ -9,7 +9,9 @@ import type {
 } from "./schema";
 import {
   changeIssue,
+  moveTask,
   removeById,
+  type TaskPlace,
   upsertById,
   withIssue,
   withServiceRecord,
@@ -34,6 +36,10 @@ export function updateIssue(
 
 export function saveTask(task: Task) {
   updateRecords((data) => ({ tasks: upsertById(data.tasks, task) }));
+}
+
+export function placeTask(id: string, place: TaskPlace) {
+  updateRecords((data) => ({ tasks: moveTask(data.tasks, id, place) }));
 }
 
 export function savePriceNote(note: PriceNote) {

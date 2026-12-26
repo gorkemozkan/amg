@@ -10,7 +10,7 @@ import { IssueRow } from "@/features/issues/issue-row";
 import { ServiceRow } from "@/features/service/service-row";
 import { TaskRow } from "@/features/tasks/task-row";
 import { useText } from "@/i18n/text";
-import { OtherName } from "./other-name";
+import { EnglishName } from "./english-name";
 import { PartStatusBadge } from "./part-status-badge";
 
 export function PartDetail({ part }: { part: Part }) {
@@ -32,67 +32,64 @@ export function PartDetail({ part }: { part: Part }) {
           <h2 className="font-semibold text-2xl tracking-tight">
             {text(part.name)}
           </h2>
-          <p className="text-muted-foreground text-sm">
-            <OtherName name={part.name} />
-          </p>
+          <EnglishName name={part.name} className="text-sm" />
         </div>
         <PartStatusBadge partId={part.id} />
       </header>
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-1">
-        <Panel title={t("parts.purpose")}>
-          <p className="text-muted-foreground">{text(part.description)}</p>
-        </Panel>
-        {part.failureSigns && (
-          <Panel title={t("parts.failure")}>
-            <p className="text-muted-foreground">{text(part.failureSigns)}</p>
+      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
+        <div className="space-y-4">
+          <Panel title={t("parts.purpose")}>
+            <p className="text-muted-foreground">{text(part.description)}</p>
           </Panel>
-        )}
+          {part.failureSigns && (
+            <Panel title={t("parts.failure")}>
+              <p className="text-muted-foreground">{text(part.failureSigns)}</p>
+            </Panel>
+          )}
+          {part.specs && (
+            <Panel title={t("parts.specs")}>
+              <SpecList specs={part.specs} />
+            </Panel>
+          )}
+        </div>
+        <div className="space-y-4">
+          {issues.length > 0 && (
+            <Panel title={t("nav.issues")}>
+              <ul>
+                {issues.map((issue) => (
+                  <IssueRow key={issue.id} issue={issue} />
+                ))}
+              </ul>
+            </Panel>
+          )}
+          {tasks.length > 0 && (
+            <Panel title={t("nav.tasks")}>
+              <ul>
+                {tasks.map((task) => (
+                  <TaskRow key={task.id} task={task} />
+                ))}
+              </ul>
+            </Panel>
+          )}
+          <Panel title={t("parts.history")}>
+            {serviceRecords.length > 0 ? (
+              <ul>
+                {serviceRecords.map((record) => (
+                  <ServiceRow key={record.id} record={record} />
+                ))}
+              </ul>
+            ) : (
+              <p className="text-muted-foreground">{t("parts.noHistory")}</p>
+            )}
+          </Panel>
+          {priceNotes.length > 0 && (
+            <Panel title={t("parts.priceNotes")}>
+              <PriceNoteTable notes={priceNotes} />
+            </Panel>
+          )}
+        </div>
       </div>
-
-      {part.specs && (
-        <Panel title={t("parts.specs")}>
-          <SpecList specs={part.specs} />
-        </Panel>
-      )}
-
-      {issues.length > 0 && (
-        <Panel title={t("nav.issues")}>
-          <ul>
-            {issues.map((issue) => (
-              <IssueRow key={issue.id} issue={issue} />
-            ))}
-          </ul>
-        </Panel>
-      )}
-
-      {tasks.length > 0 && (
-        <Panel title={t("nav.tasks")}>
-          <ul>
-            {tasks.map((task) => (
-              <TaskRow key={task.id} task={task} />
-            ))}
-          </ul>
-        </Panel>
-      )}
-
-      <Panel title={t("parts.history")}>
-        {serviceRecords.length > 0 ? (
-          <ul>
-            {serviceRecords.map((record) => (
-              <ServiceRow key={record.id} record={record} />
-            ))}
-          </ul>
-        ) : (
-          <p className="text-muted-foreground">{t("parts.noHistory")}</p>
-        )}
-      </Panel>
-
-      {priceNotes.length > 0 && (
-        <Panel title={t("parts.priceNotes")}>
-          <PriceNoteTable notes={priceNotes} />
-        </Panel>
-      )}
     </article>
   );
 }

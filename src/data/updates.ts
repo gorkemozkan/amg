@@ -1,4 +1,11 @@
-import type { Issue, ServiceRecord, Vehicle, VehicleData } from "./schema";
+import type {
+  Issue,
+  ServiceRecord,
+  Task,
+  TaskStatus,
+  Vehicle,
+  VehicleData,
+} from "./schema";
 
 const severityOrder: Issue["severity"][] = ["high", "medium", "low"];
 
@@ -38,17 +45,42 @@ export function changeIssue(
   id: string,
   change: (issue: Issue) => Partial<Issue>,
 ): Issue[] {
-  return issues.map((issue) =>
-    issue.id === id ? { ...issue, ...change(issue) } : issue,
+  return sortIssues(
+    issues.map((issue) =>
+      issue.id === id ? { ...issue, ...change(issue) } : issue,
+    ),
   );
 }
 
-/** Resolved issues go last, the rest are ordered by severity. */
 export function withIssue(issues: Issue[], issue: Issue): Issue[] {
+  return sortIssues(upsertById(issues, issue));
+}
+
+/** Resolved issues go last, the rest are ordered by severity. */
+function sortIssues(issues: Issue[]): Issue[] {
   const rank = ({ status, severity }: Issue) =>
     (status === "resolved" ? severityOrder.length : 0) +
     severityOrder.indexOf(severity);
-  return upsertById(issues, issue).sort((a, b) => rank(a) - rank(b));
+  return [...issues].sort((a, b) => rank(a) - rank(b));
+}
+
+/** Where a task goes: before another one, or to the end of the column. */
+export type TaskPlace = { status: TaskStatus; beforeId?: string };
+
+/** The order of all tasks is also their order within each column. */
+export function moveTask(
+  tasks: Task[],
+  id: string,
+  { status, beforeId }: TaskPlace,
+): Task[] {
+  const task = tasks.find((candidate) => candidate.id === id);
+  if (!task || beforeId === id) return tasks;
+  const rest = removeById(tasks, id);
+  const index = rest.findIndex((candidate) => candidate.id === beforeId);
+  return rest.toSpliced(index === -1 ? rest.length : index, 0, {
+    ...task,
+    status,
+  });
 }
 
 function advanceMileage(vehicle: Vehicle, record: ServiceRecord): Vehicle {
