@@ -6,7 +6,7 @@ import { AppSidebar } from "@/components/layout/app-sidebar";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { StorageConnection } from "@/data/storage-connection";
+import { RecordsConnection } from "@/data/records-connection";
 import { RecordForms } from "@/features/record-forms/record-forms";
 import { routing } from "@/i18n/routing";
 import "../globals.css";
@@ -49,7 +49,7 @@ export default async function RootLayout({
               <AppSidebar />
               <SidebarInset className="min-w-0">{children}</SidebarInset>
             </SidebarProvider>
-            <StorageConnection />
+            <RecordsConnection />
             <RecordForms />
             <Toaster />
           </TooltipProvider>

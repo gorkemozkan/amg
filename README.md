@@ -29,6 +29,7 @@ The records in the screenshots are made up.
   the parts it concerns.
 - **Service brief:** a printable summary of open issues for the workshop.
 - **Backup:** download all records as a JSON file and restore them later.
+- **Sync (optional):** sign in to see the same records on every device.
 
 ## Getting started
 
@@ -55,7 +56,24 @@ Your own records stay in the language you wrote them in.
 
 ### Your data
 
-Records stay in your browser's local storage. There is no account and no server
-database. Clearing the browser's data deletes them, so download a backup now and
-then. Backups contain your plate and VIN: do not commit them. The default backup
-file name and the `private/` folder are already in `.gitignore`.
+Records stay in your browser's local storage unless you connect a database.
+Clearing the browser's data deletes them, so download a backup now and then.
+Backups contain your plate and VIN: do not commit them. The default backup file
+name and the `private/` folder are already in `.gitignore`.
+
+### Use it on several devices
+
+With a free [Supabase](https://supabase.com) project, the records live in your
+account and every device shows the same ones.
+
+1. Create a project and run the files in `supabase/migrations` in the SQL Editor,
+   oldest first. With the Supabase CLI, `supabase link` and `supabase db push` do
+   the same.
+2. Under **Authentication > Users**, add a user for yourself. Then turn off
+   **Allow new users to sign up** in the sign-in settings.
+3. Copy `.env.example` to `.env.local`, fill in the values and restart the app.
+4. Choose **Sign in** at the bottom left. The first time, the records in your
+   browser are copied to your account.
+
+Row level security keeps each account's records private, also when someone else
+has the public key.

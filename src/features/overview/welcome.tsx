@@ -1,6 +1,7 @@
 import { useLocale, useTranslations } from "next-intl";
 import { Panel } from "@/components/panel";
 import { Button } from "@/components/ui/button";
+import { useAccount } from "@/data/account/account";
 import { replaceVehicleData } from "@/data/actions";
 import { createExampleData } from "@/data/example-data";
 import { hasRecords } from "@/data/starter-data";
@@ -12,11 +13,15 @@ export function Welcome() {
   const t = useTranslations("overview");
   const locale = useLocale();
   const isLoaded = useIsStorageLoaded();
+  const { account } = useAccount();
   const isEmpty = !useVehicleStore(hasRecords);
   if (!isLoaded || !isEmpty) return null;
 
   return (
-    <Panel title={t("welcome")} description={t("welcomeHint")}>
+    <Panel
+      title={t("welcome")}
+      description={t(account ? "welcomeAccountHint" : "welcomeHint")}
+    >
       <div className="flex flex-wrap gap-2">
         <Button onClick={() => openRecordForm({ kind: "vehicle" })}>
           {t("enterVehicle")}

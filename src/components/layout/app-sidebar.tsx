@@ -25,8 +25,10 @@ import {
   useSidebar,
 } from "@/components/ui/sidebar";
 import { useVehicleStore } from "@/data/vehicle-store";
+import { AccountMenu } from "@/features/account/account-menu";
 import { BackupMenu } from "@/features/backup/backup-menu";
 import { usePathname } from "@/i18n/navigation";
+import { supabase } from "@/lib/supabase/browser";
 import { LanguageMenu } from "./language-menu";
 
 export function AppSidebar() {
@@ -105,6 +107,7 @@ export function AppSidebar() {
         ))}
       </SidebarContent>
       <SidebarFooter>
+        {supabase && <AccountMenu />}
         <LanguageMenu />
         <BackupMenu />
       </SidebarFooter>
