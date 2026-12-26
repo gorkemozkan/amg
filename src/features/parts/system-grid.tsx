@@ -1,0 +1,73 @@
+"use client";
+
+import Link from "next/link";
+import { StatusBadge } from "@/components/status-badge";
+import { Card, CardContent } from "@/components/ui/card";
+import { getPartStatus, type PartStatus } from "@/data/part-status";
+import { partsOfSystem, type System, systems } from "@/data/parts";
+import { useVehicleStore } from "@/data/vehicle-store";
+import { partStatusDisplay } from "./status-display";
+import { systemIcons } from "./system-icons";
+
+const HIGHLIGHTED_STATUSES: PartStatus[] = [
+  "critical",
+  "issue",
+  "monitoring",
+  "task",
+];
+
+export function SystemGrid() {
+  return (
+    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-1">
+      {systems.map((system) => (
+        <SystemCard key={system.id} system={system} />
+      ))}
+    </div>
+  );
+}
+
+function SystemCard({ system }: { system: System }) {
+  const data = useVehicleStore();
+  const statuses = partsOfSystem(system.id).map((part) =>
+    getPartStatus(part.id, data),
+  );
+  const Icon = systemIcons[system.id];
+
+  return (
+    <Card className="relative transition-colors hover:bg-accent/60">
+      <CardContent className="flex h-full flex-col">
+        <div className="flex items-center gap-3">
+          <span className="flex size-9 items-center justify-center rounded-lg border bg-muted/50">
+            <Icon className="size-4" />
+          </span>
+          <h2 className="font-medium text-base">
+            <Link
+              href={`/explore/${system.id}`}
+              className="after:absolute after:inset-0"
+            >
+              {system.name}
+            </Link>
+          </h2>
+          <span className="ml-auto text-muted-foreground tabular-nums">
+            {system.parts.length} parça
+          </span>
+        </div>
+        <p className="mt-3 mb-4 text-muted-foreground">{system.summary}</p>
+        <div className="mt-auto flex min-h-5 flex-wrap gap-1.5">
+          {HIGHLIGHTED_STATUSES.map((status) => {
+            const count = statuses.filter((item) => item === status).length;
+            if (count === 0) return null;
+            const { label, dotClass } = partStatusDisplay[status];
+            return (
+              <StatusBadge
+                key={status}
+                label={`${count} ${label.toLocaleLowerCase("tr")}`}
+                dotClass={dotClass}
+              />
+            );
+          })}
+        </div>
+      </CardContent>
+    </Card>
+  );
+}

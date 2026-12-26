@@ -1,0 +1,117 @@
+import { z } from "zod";
+import { isPartId, type PartId } from "./parts";
+
+const partId = z.custom<PartId>(
+  (value) => typeof value === "string" && isPartId(value),
+  { error: (issue) => `Unknown part id: ${String(issue.input)}` },
+);
+
+export const partIds = z.array(partId);
+
+/** A full date, or only year and month when the exact day is not known. */
+export const partialDate = z.union(
+  [z.iso.date(), z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/)],
+  { error: "Geçerli bir tarih gir" },
+);
+
+const price = z.number().nonnegative();
+
+export const vehicleSchema = z.object({
+  name: z.string(),
+  trim: z.string(),
+  /** Empty until the owner fills it in, like the plate. */
+  vin: z.string().length(17).or(z.literal("")),
+  plate: z.string(),
+  purchasedOn: partialDate.nullable(),
+  mileage: z.object({ km: z.number().int(), date: partialDate }).nullable(),
+  warning: z.string(),
+  specs: z.array(
+    z.object({ label: z.string(), value: z.string(), verified: z.boolean() }),
+  ),
+});
+
+export const serviceRecordSchema = z.object({
+  id: z.string(),
+  title: z.string(),
+  date: partialDate,
+  mileage: z
+    .object({ km: z.number().int(), approximate: z.boolean() })
+    .nullable(),
+  place: z.string().nullable(),
+  items: z.array(
+    z.object({
+      name: z.string(),
+      partNumber: z.string().optional(),
+      quantity: z.string().optional(),
+      /** Line total including VAT. */
+      amount: price.optional(),
+    }),
+  ),
+  labor: z.array(z.object({ name: z.string(), amount: price })),
+  /** Some invoices list labor before VAT while the total includes it. */
+  laborIncludesVat: z.boolean(),
+  /** Amount actually paid. Null when it is not known. */
+  total: price.nullable(),
+  invoiceNumber: z.string().nullable(),
+  notes: z.array(z.string()),
+  openQuestions: z.array(z.string()),
+  partIds,
+});
+
+export const issueSchema = z.object({
+  id: z.string(),
+  title: z.string(),
+  severity: z.enum(["high", "medium", "low"]),
+  status: z.enum(["open", "monitoring", "resolved"]),
+  symptom: z.string(),
+  explanation: z.string().optional(),
+  decision: z.string().optional(),
+  /** Ordered from most to least likely. */
+  suspects: z.array(z.string()),
+  measurements: z.array(z.object({ name: z.string(), done: z.boolean() })),
+  notes: z.array(z.string()),
+  openQuestions: z.array(z.string()),
+  partIds,
+});
+
+export const taskSchema = z.object({
+  id: z.string(),
+  title: z.string(),
+  category: z.enum([
+    "mechanical",
+    "electrical",
+    "exterior",
+    "interior",
+    "cleaning",
+  ]),
+  isNext: z.boolean(),
+  done: z.boolean(),
+  partIds,
+});
+
+export const priceNoteSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  preference: z.string(),
+  range: z.object({ min: price, max: price }).nullable(),
+  estimated: z.boolean(),
+  source: z.string(),
+  date: partialDate.nullable(),
+  partIds,
+});
+
+export const vehicleDataSchema = z.object({
+  vehicle: vehicleSchema,
+  serviceRecords: z.array(serviceRecordSchema),
+  issues: z.array(issueSchema),
+  tasks: z.array(taskSchema),
+  priceNotes: z.array(priceNoteSchema),
+  qualityRules: z.array(z.string()),
+});
+
+export type Vehicle = z.infer<typeof vehicleSchema>;
+export type ServiceRecord = z.infer<typeof serviceRecordSchema>;
+export type Issue = z.infer<typeof issueSchema>;
+export type Task = z.infer<typeof taskSchema>;
+export type PriceNote = z.infer<typeof priceNoteSchema>;
+export type VehicleData = z.infer<typeof vehicleDataSchema>;
