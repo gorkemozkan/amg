@@ -1,7 +1,11 @@
 import { z } from "zod";
 import { type PriceNote, partIds, partialDate } from "@/data/schema";
-import { formatDecimal } from "@/lib/decimal";
-import { nullablePrice, requiredText } from "@/lib/form-fields";
+import {
+  type FormErrorKey,
+  nullablePrice,
+  requiredText,
+} from "@/lib/form-fields";
+import type { Format } from "@/lib/format";
 
 export const priceNoteFormSchema = z
   .object({
@@ -16,7 +20,7 @@ export const priceNoteFormSchema = z
   })
   .refine(({ min, max }) => min === null || max === null || min <= max, {
     path: ["max"],
-    message: "Üst fiyat alt fiyattan küçük olamaz",
+    message: "maxPrice" satisfies FormErrorKey,
   })
   .transform(({ min, max, date, ...values }): Omit<PriceNote, "id"> => {
     const single = min ?? max;
@@ -30,15 +34,29 @@ export const priceNoteFormSchema = z
 
 export type PriceNoteFormValues = z.input<typeof priceNoteFormSchema>;
 
-export function toPriceNoteFormValues(note?: PriceNote): PriceNoteFormValues {
+export const emptyPriceNote: PriceNoteFormValues = {
+  name: "",
+  preference: "",
+  min: "",
+  max: "",
+  estimated: false,
+  source: "",
+  date: "",
+  partIds: [],
+};
+
+export function toPriceNoteFormValues(
+  note: PriceNote,
+  format: Format,
+): PriceNoteFormValues {
   return {
-    name: note?.name ?? "",
-    preference: note?.preference ?? "Orijinal MB",
-    min: formatDecimal(note?.range?.min),
-    max: formatDecimal(note?.range?.max),
-    estimated: note?.estimated ?? false,
-    source: note?.source ?? "",
-    date: note?.date ?? "",
-    partIds: note?.partIds ?? [],
+    name: note.name,
+    preference: note.preference,
+    min: format.input(note.range?.min),
+    max: format.input(note.range?.max),
+    estimated: note.estimated,
+    source: note.source,
+    date: note.date ?? "",
+    partIds: note.partIds,
   };
 }

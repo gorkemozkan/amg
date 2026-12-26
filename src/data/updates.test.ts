@@ -1,10 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { parseBackup, serializeBackup } from "./backup";
-import { exampleData } from "./example-data";
+import { createExampleData } from "./example-data";
 import type { Issue, ServiceRecord } from "./schema";
-import { starterData } from "./starter-data";
+import { createStarterData } from "./starter-data";
 import { removeById, withIssue, withServiceRecord } from "./updates";
 
+const exampleData = createExampleData("en");
+const starterData = createStarterData("en");
 const record: ServiceRecord = {
   ...exampleData.serviceRecords[0],
   id: "new",

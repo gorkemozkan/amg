@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import {
   Table,
   TableBody,
@@ -7,9 +8,10 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import type { ServiceRecord } from "@/data/schema";
-import { formatPrice } from "@/lib/format";
+import { useFormat } from "@/lib/format";
 
 export function ServiceItems({ record }: { record: ServiceRecord }) {
+  const t = useTranslations("service");
   const hasDetails = record.items.some(
     (item) => item.partNumber || item.quantity || item.amount !== undefined,
   );
@@ -30,10 +32,12 @@ export function ServiceItems({ record }: { record: ServiceRecord }) {
     <Table>
       <TableHeader>
         <TableRow>
-          <TableHead>Kalem</TableHead>
-          <TableHead>Parça no</TableHead>
-          <TableHead>Adet</TableHead>
-          {hasAmounts && <TableHead className="text-right">Tutar</TableHead>}
+          <TableHead>{t("item")}</TableHead>
+          <TableHead>{t("partNumber")}</TableHead>
+          <TableHead>{t("quantity")}</TableHead>
+          {hasAmounts && (
+            <TableHead className="text-right">{t("amount")}</TableHead>
+          )}
         </TableRow>
       </TableHeader>
       <TableBody>
@@ -54,7 +58,10 @@ export function ServiceItems({ record }: { record: ServiceRecord }) {
             <TableCell colSpan={3} className="whitespace-normal">
               {line.name}
               {!record.laborIncludesVat && (
-                <span className="text-muted-foreground"> (KDV hariç)</span>
+                <span className="text-muted-foreground">
+                  {" "}
+                  {t("withoutVat")}
+                </span>
               )}
             </TableCell>
             <AmountCell amount={line.amount} />
@@ -66,9 +73,10 @@ export function ServiceItems({ record }: { record: ServiceRecord }) {
 }
 
 function AmountCell({ amount }: { amount?: number }) {
+  const format = useFormat();
   return (
     <TableCell className="text-right tabular-nums">
-      {amount === undefined ? "—" : formatPrice(amount)}
+      {amount === undefined ? "—" : format.price(amount)}
     </TableCell>
   );
 }

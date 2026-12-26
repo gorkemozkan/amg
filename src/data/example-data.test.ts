@@ -1,10 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { itemizedTotal, spentByMonth, totalSpent } from "./costs";
-import { exampleData } from "./example-data";
+import { createExampleData } from "./example-data";
 import { getPartStatus } from "./part-status";
 import { parts } from "./parts";
 import { vehicleDataSchema } from "./schema";
-import { hasRecords, starterData } from "./starter-data";
+import { createStarterData, hasRecords, isUntouched } from "./starter-data";
+
+const exampleData = createExampleData("en");
+const starterData = createStarterData("en");
 
 describe("parts catalog", () => {
   it("has unique part ids", () => {
@@ -16,6 +19,12 @@ it("starts without records or details of a real car", () => {
   expect(vehicleDataSchema.parse(starterData)).toEqual(starterData);
   expect(hasRecords(starterData)).toBe(false);
   expect(starterData.vehicle).toMatchObject({ vin: "", plate: "" });
+});
+
+it("recognises starter data in any language until it changes", () => {
+  expect(isUntouched(createStarterData("tr"))).toBe(true);
+  expect(isUntouched(starterData)).toBe(true);
+  expect(isUntouched(exampleData)).toBe(false);
 });
 
 describe("example data", () => {

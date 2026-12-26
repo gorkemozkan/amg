@@ -45,3 +45,4 @@ next-env.d.ts
 /reference/
 /PLAN.md
 c180-yedek-*.json
+c180-backup-*.json

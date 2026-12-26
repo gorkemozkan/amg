@@ -1,3 +1,5 @@
+import { useTranslations } from "next-intl";
+import { useFormat } from "@/lib/format";
 import type { CoolingCloseUp } from "@/scene/close-up/close-up";
 import { FAN_STARTS_AT, thermostatOpening } from "@/scene/cooling/thermostat";
 import { LabelledSlider } from "./labelled-slider";
@@ -8,18 +10,28 @@ type CoolingControlsProps = {
 };
 
 export function CoolingControls({ closeUp, onChange }: CoolingControlsProps) {
+  const t = useTranslations("closeUp");
+  const format = useFormat();
   const { temperature } = closeUp;
+  const openingText = (opening: number) => {
+    if (opening === 0) return t("closed");
+    if (opening === 1) return t("fullyOpen");
+    return t("partlyOpen", { percent: format.percent(opening) });
+  };
   const facts = [
-    { label: "Termostat", value: openingText(thermostatOpening(temperature)) },
     {
-      label: "Fan",
-      value: temperature >= FAN_STARTS_AT ? "çalışıyor" : "duruyor",
+      label: t("thermostat"),
+      value: openingText(thermostatOpening(temperature)),
+    },
+    {
+      label: t("fan"),
+      value: t(temperature >= FAN_STARTS_AT ? "fanOn" : "fanOff"),
     },
   ];
   return (
     <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
       <LabelledSlider
-        label="Su sıcaklığı"
+        label={t("coolantTemperature")}
         valueText={`${temperature} °C`}
         value={temperature}
         min={20}
@@ -37,10 +49,4 @@ export function CoolingControls({ closeUp, onChange }: CoolingControlsProps) {
       </dl>
     </div>
   );
-}
-
-function openingText(opening: number): string {
-  if (opening === 0) return "kapalı";
-  if (opening === 1) return "tam açık";
-  return `%${Math.round(opening * 100)} açık`;
 }

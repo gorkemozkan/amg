@@ -1,14 +1,15 @@
 import { useSyncExternalStore } from "react";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
+import { type Locale, routing } from "@/i18n/routing";
 import { type VehicleData, vehicleDataSchema } from "./schema";
-import { starterData } from "./starter-data";
+import { createStarterData, isUntouched } from "./starter-data";
 
 const STORAGE_KEY = "c180-guide";
 
 /** The only module that knows where vehicle data lives. */
 export const useVehicleStore = create<VehicleData>()(
-  persist(() => starterData, {
+  persist(() => createStarterData(routing.defaultLocale), {
     name: STORAGE_KEY,
     version: 1,
     // The server renders the starter data; the browser loads saved data after mount.
@@ -31,10 +32,16 @@ export function useIsStorageLoaded(): boolean {
  * Loads saved data and follows changes made in other tabs.
  * Returns a cleanup function.
  */
-export function connectVehicleStorage(onUnreadable: () => void): () => void {
+export function connectVehicleStorage(
+  locale: Locale,
+  onUnreadable: () => void,
+): () => void {
   const load = async () => {
     await useVehicleStore.persist.rehydrate();
-    if (useVehicleStore.persist.hasHydrated()) return;
+    if (useVehicleStore.persist.hasHydrated()) {
+      translateStarterData(locale);
+      return;
+    }
     preserveUnreadableData();
     onUnreadable();
   };
@@ -45,6 +52,16 @@ export function connectVehicleStorage(onUnreadable: () => void): () => void {
   };
   window.addEventListener("storage", handleStorage);
   return () => window.removeEventListener("storage", handleStorage);
+}
+
+/** The usual figures follow the language until the owner changes them. */
+function translateStarterData(locale: Locale) {
+  const translated = createStarterData(locale);
+  const { vehicle, ...records } = useVehicleStore.getState();
+  const isTranslated = vehicle.warning === translated.vehicle.warning;
+  if (!isTranslated && isUntouched({ vehicle, ...records })) {
+    useVehicleStore.setState(translated, true);
+  }
 }
 
 /** The next save would overwrite data we failed to read, so copy it first. */

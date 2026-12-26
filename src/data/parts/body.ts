@@ -2,37 +2,62 @@ import type { SystemDefinition } from "./types";
 
 export const body = {
   id: "body",
-  name: "Kaporta ve dış",
-  summary: "Gövde panelleri, camlar, aydınlatma, tekerlekler ve sunroof.",
+  name: { tr: "Kaporta ve dış", en: "Body and exterior" },
+  summary: {
+    tr: "Gövde panelleri, camlar, aydınlatma, tekerlekler ve sunroof.",
+    en: "Body panels, glass, lights, wheels and the sunroof.",
+  },
   parts: [
     {
       id: "paint",
-      name: "Boya ve kaporta",
-      nameEn: "Paint and body panels",
-      description: "Dış paneller ve üzerindeki boya, vernik katmanı.",
-      failureSigns: "Çizik, matlaşma, pas kabarcığı.",
+      name: { tr: "Boya ve kaporta", en: "Paint and body panels" },
+      description: {
+        tr: "Dış paneller ve üzerindeki boya, vernik katmanı.",
+        en: "The outer panels with their coat of paint and clear lacquer.",
+      },
+      failureSigns: {
+        tr: "Çizik, matlaşma, pas kabarcığı.",
+        en: "Scratches, dullness, rust bubbles.",
+      },
     },
     {
       id: "headlights",
-      name: "Farlar",
-      nameEn: "Headlights",
-      description: "Ön aydınlatma grubu ve gövdeyle arasındaki contalar.",
-      failureSigns: "Matlaşan cam, içeride buğu, zayıf ışık.",
+      name: { tr: "Farlar", en: "Headlights" },
+      description: {
+        tr: "Ön aydınlatma grubu ve gövdeyle arasındaki contalar.",
+        en: "The front lamp units and the seals between them and the body.",
+      },
+      failureSigns: {
+        tr: "Matlaşan cam, içeride buğu, zayıf ışık.",
+        en: "Dull lens, condensation inside, weak light.",
+      },
       specs: [
-        { label: "Sol conta", value: "A2048260991", verified: false },
-        { label: "Sağ conta", value: "A2048261091", verified: false },
+        {
+          label: { tr: "Sol conta", en: "Left seal" },
+          value: "A2048260991",
+          verified: false,
+        },
+        {
+          label: { tr: "Sağ conta", en: "Right seal" },
+          value: "A2048261091",
+          verified: false,
+        },
       ],
     },
     {
       id: "front-bumper",
-      name: "Ön tampon",
-      nameEn: "Front bumper",
-      description:
-        "AMG Sport Paketi tamponu, alt ızgaraları ve tamponu tutan panel.",
-      failureSigns: "Sarkma, panel aralığının açılması.",
+      name: { tr: "Ön tampon", en: "Front bumper" },
+      description: {
+        tr: "AMG Sport Paketi tamponu, alt ızgaraları ve tamponu tutan panel.",
+        en: "The AMG Sport Package bumper, its lower grilles and the panel that holds it.",
+      },
+      failureSigns: {
+        tr: "Sarkma, panel aralığının açılması.",
+        en: "Sagging, widening panel gaps.",
+      },
       specs: [
         {
-          label: "Havalandırma ızgarası",
+          label: { tr: "Havalandırma ızgarası", en: "Air grille" },
           value: "A204 885 01 53",
           verified: false,
         },
@@ -40,91 +65,160 @@ export const body = {
     },
     {
       id: "front-grille",
-      name: "Ön panjur",
-      nameEn: "Front grille",
-      description: "Radyatöre hava geçiren, yıldızı taşıyan ön ızgara.",
-      failureSigns: "Kırık çıta, solmuş krom.",
+      name: { tr: "Ön panjur", en: "Front grille" },
+      description: {
+        tr: "Radyatöre hava geçiren, yıldızı taşıyan ön ızgara.",
+        en: "The front grille that lets air through to the radiator and carries the star.",
+      },
+      failureSigns: {
+        tr: "Kırık çıta, solmuş krom.",
+        en: "Broken slat, faded chrome.",
+      },
     },
     {
       id: "fender-liners",
-      name: "Davlumbazlar",
-      nameEn: "Fender liners",
-      description: "Çamurluk içini su ve taştan koruyan plastik kaplamalar.",
-      failureSigns: "Lastiğe sürtme sesi, eksik klips.",
-      specs: [{ label: "Adet", value: "4", verified: true }],
+      name: { tr: "Davlumbazlar", en: "Fender liners" },
+      description: {
+        tr: "Çamurluk içini su ve taştan koruyan plastik kaplamalar.",
+        en: "Plastic liners that protect the wheel arches from water and stones.",
+      },
+      failureSigns: {
+        tr: "Lastiğe sürtme sesi, eksik klips.",
+        en: "Rubbing against the tyre, missing clips.",
+      },
+      specs: [
+        { label: { tr: "Adet", en: "Quantity" }, value: "4", verified: true },
+      ],
     },
     {
       id: "rear-spoiler",
-      name: "Arka rüzgarlık",
-      nameEn: "Rear spoiler",
-      description: "Bagaj kapağının üzerindeki rüzgarlık.",
-      failureSigns: "Boya atması, kenarının kalkması.",
+      name: { tr: "Arka rüzgarlık", en: "Rear spoiler" },
+      description: {
+        tr: "Bagaj kapağının üzerindeki rüzgarlık.",
+        en: "The spoiler on the boot lid.",
+      },
+      failureSigns: {
+        tr: "Boya atması, kenarının kalkması.",
+        en: "Peeling paint, a lifting edge.",
+      },
     },
     {
       id: "windows",
-      name: "Camlar",
-      nameEn: "Windows",
-      description: "Ön cam, yan camlar, arka cam ve cam filmleri.",
-      failureSigns: "Çizik, taş izi, kabaran film.",
+      name: { tr: "Camlar", en: "Windows" },
+      description: {
+        tr: "Ön cam, yan camlar, arka cam ve cam filmleri.",
+        en: "Windscreen, side windows, rear window and window film.",
+      },
+      failureSigns: {
+        tr: "Çizik, taş izi, kabaran film.",
+        en: "Scratches, stone chips, bubbling film.",
+      },
     },
     {
       id: "wipers",
-      name: "Cam silecekleri",
-      nameEn: "Wipers",
-      description: "Ön camı temizleyen silecek kolları ve lastikleri.",
-      failureSigns: "İz bırakma, titreme, gıcırtı.",
+      name: { tr: "Cam silecekleri", en: "Wipers" },
+      description: {
+        tr: "Ön camı temizleyen silecek kolları ve lastikleri.",
+        en: "The wiper arms and blades that clean the windscreen.",
+      },
+      failureSigns: {
+        tr: "İz bırakma, titreme, gıcırtı.",
+        en: "Streaks, juddering, squeaking.",
+      },
     },
     {
       id: "sunroof",
-      name: "Sunroof",
-      nameEn: "Sunroof",
-      description:
-        "Açılır cam tavan, rayları ve kenar kapakçıkları. Raylar temiz ve yağlı olmalı.",
-      failureSigns: "Kapanırken gıcırtı, takılma, rüzgar sesi.",
+      name: { tr: "Sunroof", en: "Sunroof" },
+      description: {
+        tr: "Açılır cam tavan, rayları ve kenar kapakçıkları. Raylar temiz ve yağlı olmalı.",
+        en: "The opening glass roof with its rails and side covers. The rails should be clean and greased.",
+      },
+      failureSigns: {
+        tr: "Kapanırken gıcırtı, takılma, rüzgar sesi.",
+        en: "Creaking when closing, sticking, wind noise.",
+      },
     },
     {
       id: "sunroof-drains",
-      name: "Sunroof drenajları",
-      nameEn: "Sunroof drains",
-      description:
-        "Sunroof çevresine giren suyu direklerin içinden dışarı akıtan hortumlar.",
-      failureSigns: "Islak halı, tavan kenarında leke, elektrik arızaları.",
+      name: { tr: "Sunroof drenajları", en: "Sunroof drains" },
+      description: {
+        tr: "Sunroof çevresine giren suyu direklerin içinden dışarı akıtan hortumlar.",
+        en: "Hoses that lead water from around the sunroof out through the pillars.",
+      },
+      failureSigns: {
+        tr: "Islak halı, tavan kenarında leke, elektrik arızaları.",
+        en: "Wet carpet, stains at the edge of the headliner, electrical faults.",
+      },
     },
     {
       id: "wheels",
-      name: "Jantlar",
-      nameEn: "Wheels",
-      description: "17 inç alaşım jantlar.",
-      failureSigns: "Hızda titreşim, kenar hasarı, oksitlenme.",
-      specs: [{ label: "Çap", value: "17 inç", verified: true }],
+      name: { tr: "Jantlar", en: "Wheels" },
+      description: {
+        tr: "17 inç alaşım jantlar.",
+        en: "17-inch alloy wheels.",
+      },
+      failureSigns: {
+        tr: "Hızda titreşim, kenar hasarı, oksitlenme.",
+        en: "Vibration at speed, kerb damage, corrosion.",
+      },
+      specs: [
+        {
+          label: { tr: "Çap", en: "Diameter" },
+          value: { tr: "17 inç", en: "17 in" },
+          verified: true,
+        },
+      ],
     },
     {
       id: "wheel-bolts",
-      name: "Jant bijonları",
-      nameEn: "Wheel bolts",
-      description:
-        "Tekerleği poyraya bağlar. Çapraz sırayla, tork anahtarıyla sıkılır ve 50–100 km sonra kontrol edilir.",
-      failureSigns: "Pas, yuvarlanmış baş, sökerken zorlanma.",
+      name: { tr: "Jant bijonları", en: "Wheel bolts" },
+      description: {
+        tr: "Tekerleği poyraya bağlar. Çapraz sırayla, tork anahtarıyla sıkılır ve 50–100 km sonra kontrol edilir.",
+        en: "Hold the wheel to the hub. They are tightened crosswise with a torque wrench and checked again after 50–100 km.",
+      },
+      failureSigns: {
+        tr: "Pas, yuvarlanmış baş, sökerken zorlanma.",
+        en: "Rust, rounded heads, hard to undo.",
+      },
       specs: [
-        { label: "Adet", value: "20", verified: true },
+        { label: { tr: "Adet", en: "Quantity" }, value: "20", verified: true },
         {
-          label: "Ölçü",
-          value: "M12×1,5 · küresel oturma · 17 mm",
+          label: { tr: "Ölçü", en: "Size" },
+          value: {
+            tr: "M12×1,5 · küresel oturma · 17 mm",
+            en: "M12×1.5 · ball seat · 17 mm",
+          },
           verified: false,
         },
-        { label: "Sıkma torku", value: "110 Nm", verified: false },
+        {
+          label: { tr: "Sıkma torku", en: "Torque" },
+          value: "110 Nm",
+          verified: false,
+        },
       ],
     },
     {
       id: "tires",
-      name: "Lastikler",
-      nameEn: "Tires",
-      description:
-        "Önde dar, arkada geniş lastik. Bu yüzden ön ve arka birbirinin yerine takılamaz.",
-      failureSigns: "Düzensiz aşınma, uğultu, titreşim.",
+      name: { tr: "Lastikler", en: "Tires" },
+      description: {
+        tr: "Önde dar, arkada geniş lastik. Bu yüzden ön ve arka birbirinin yerine takılamaz.",
+        en: "Narrow tyres at the front, wide ones at the rear, so front and rear cannot be swapped.",
+      },
+      failureSigns: {
+        tr: "Düzensiz aşınma, uğultu, titreşim.",
+        en: "Uneven wear, humming, vibration.",
+      },
       specs: [
-        { label: "Ön", value: "225/45 R17", verified: false },
-        { label: "Arka", value: "245/40 R17", verified: false },
+        {
+          label: { tr: "Ön", en: "Front" },
+          value: "225/45 R17",
+          verified: false,
+        },
+        {
+          label: { tr: "Arka", en: "Rear" },
+          value: "245/40 R17",
+          verified: false,
+        },
       ],
     },
   ],

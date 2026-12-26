@@ -1,6 +1,7 @@
 "use client";
 
 import { DatabaseBackup, Download, Trash2, Upload } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { type ChangeEvent, useRef, useState } from "react";
 import { toast } from "sonner";
 import {
@@ -19,6 +20,7 @@ import { ClearDialog } from "./clear-dialog";
 import { RestoreDialog } from "./restore-dialog";
 
 export function BackupMenu() {
+  const t = useTranslations("backup");
   const fileInput = useRef<HTMLInputElement>(null);
   const [backup, setBackup] = useState<Backup | null>(null);
   const [isClearing, setIsClearing] = useState(false);
@@ -31,7 +33,7 @@ export function BackupMenu() {
     const parsed = parseBackup(await file.text());
     input.value = ""; // Lets the same file be chosen again.
     if (parsed) setBackup(parsed);
-    else toast.error("Bu dosya geçerli bir yedek değil");
+    else toast.error(t("invalid"));
   };
 
   return (
@@ -40,17 +42,22 @@ export function BackupMenu() {
         <DropdownMenuTrigger asChild>
           <SidebarMenuButton>
             <DatabaseBackup />
-            Yedekleme
+            {t("menu")}
           </SidebarMenuButton>
         </DropdownMenuTrigger>
         <DropdownMenuContent side="top" align="start">
-          <DropdownMenuItem onSelect={downloadBackup}>
+          <DropdownMenuItem
+            onSelect={() => {
+              downloadBackup();
+              toast.success(t("downloaded"));
+            }}
+          >
             <Download />
-            Yedek indir
+            {t("download")}
           </DropdownMenuItem>
           <DropdownMenuItem onSelect={() => fileInput.current?.click()}>
             <Upload />
-            Yedekten geri yükle
+            {t("restoreMenu")}
           </DropdownMenuItem>
           <DropdownMenuSeparator />
           <DropdownMenuItem
@@ -58,7 +65,7 @@ export function BackupMenu() {
             onSelect={() => setIsClearing(true)}
           >
             <Trash2 />
-            Tüm kayıtları sil
+            {t("clearMenu")}
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
@@ -66,7 +73,7 @@ export function BackupMenu() {
         ref={fileInput}
         type="file"
         accept="application/json,.json"
-        aria-label="Yedek dosyası"
+        aria-label={t("file")}
         className="hidden"
         onChange={readFile}
       />
@@ -80,6 +87,5 @@ export function BackupMenu() {
 
 function downloadBackup() {
   const content = serializeBackup(useVehicleStore.getState(), new Date());
-  downloadJson(`c180-yedek-${today()}.json`, content);
-  toast.success("Yedek indirildi");
+  downloadJson(`c180-backup-${today()}.json`, content);
 }

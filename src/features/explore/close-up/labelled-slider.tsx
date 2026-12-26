@@ -1,4 +1,5 @@
 import { Slider } from "@/components/ui/slider";
+import { useFormat } from "@/lib/format";
 
 type LabelledSliderProps = {
   label: string;
@@ -42,11 +43,12 @@ type PercentSliderProps = {
 };
 
 export function PercentSlider({ label, value, onChange }: PercentSliderProps) {
+  const format = useFormat();
   const percent = Math.round(value * 100);
   return (
     <LabelledSlider
       label={label}
-      valueText={`%${percent}`}
+      valueText={format.percent(value)}
       value={percent}
       min={0}
       max={100}

@@ -1,4 +1,5 @@
 import { ChevronsUpDown, X } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useId } from "react";
 import { type FieldValues, useController } from "react-hook-form";
 import { PartCommand } from "@/components/part-command";
@@ -11,12 +12,15 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import { findPart, type PartId } from "@/data/parts";
+import { useText } from "@/i18n/text";
 import type { FieldProps } from "./field-props";
 
 export function PartsField<
   Values extends FieldValues,
   Output extends FieldValues,
 >({ control, name, label, description }: FieldProps<Values, Output>) {
+  const t = useTranslations("form");
+  const text = useText();
   const id = useId();
   const { field } = useController({ control, name });
   const selected: PartId[] = field.value;
@@ -39,7 +43,7 @@ export function PartsField<
             variant="outline"
             className="justify-between font-normal text-muted-foreground"
           >
-            Parça ara ve seç
+            {t("searchParts")}
             <ChevronsUpDown />
           </Button>
         </PopoverTrigger>
@@ -59,8 +63,8 @@ export function PartsField<
             <li key={partId}>
               <Badge asChild variant="secondary">
                 <button type="button" onClick={() => toggle(partId)}>
-                  {findPart(partId)?.name}
-                  <X aria-label="Kaldır" />
+                  {text(findPart(partId).name)}
+                  <X aria-label={t("remove")} />
                 </button>
               </Badge>
             </li>

@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import { NoteList } from "@/components/note-list";
 import { StatusBadge } from "@/components/status-badge";
 import { Badge } from "@/components/ui/badge";
@@ -12,14 +13,11 @@ import type { Issue } from "@/data/schema";
 import { PartLinks } from "@/features/parts/part-links";
 import { EditRecordButton } from "@/features/record-forms/record-form-buttons";
 import { cn } from "@/lib/utils";
-import {
-  issueStatusLabels,
-  severityDotClasses,
-  severityLabels,
-} from "./issue-display";
+import { severityDotClasses } from "./issue-display";
 import { MeasurementList } from "./measurement-list";
 
 export function IssueCard({ issue }: { issue: Issue }) {
+  const t = useTranslations();
   const hasDiagnosis =
     issue.suspects.length > 0 || issue.measurements.length > 0;
 
@@ -34,13 +32,15 @@ export function IssueCard({ issue }: { issue: Issue }) {
         </div>
         <CardAction className="flex items-center gap-1.5">
           <StatusBadge
-            label={severityLabels[issue.severity]}
+            label={t(`issues.severities.${issue.severity}`)}
             dotClass={severityDotClasses[issue.severity]}
           />
-          <Badge variant="secondary">{issueStatusLabels[issue.status]}</Badge>
+          <Badge variant="secondary">
+            {t(`issues.statuses.${issue.status}`)}
+          </Badge>
           <EditRecordButton
             form={{ kind: "issue", record: issue }}
-            label={`Düzenle: ${issue.title}`}
+            label={t("common.editRecord", { title: issue.title })}
           />
         </CardAction>
       </CardHeader>
@@ -51,16 +51,19 @@ export function IssueCard({ issue }: { issue: Issue }) {
         )}
       >
         <div className="space-y-5">
-          <TextBlock title="Belirti" text={issue.symptom} />
-          <TextBlock title="Neden önemli" text={issue.explanation} />
-          <TextBlock title="Karar" text={issue.decision} />
-          <NoteList title="Notlar" notes={issue.notes} />
-          <NoteList title="Açık sorular" notes={issue.openQuestions} />
+          <TextBlock title={t("issues.symptom")} text={issue.symptom} />
+          <TextBlock title={t("issues.explanation")} text={issue.explanation} />
+          <TextBlock title={t("issues.decision")} text={issue.decision} />
+          <NoteList title={t("common.notes")} notes={issue.notes} />
+          <NoteList
+            title={t("common.openQuestions")}
+            notes={issue.openQuestions}
+          />
         </div>
         {hasDiagnosis && (
           <div className="space-y-5">
             <NoteList
-              title="Şüpheliler, öncelik sırasıyla"
+              title={t("issues.suspectsRanked")}
               notes={issue.suspects}
               ordered
             />

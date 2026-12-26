@@ -5,7 +5,7 @@ the AMG sport package. Explore the car part by part in 3D, and keep its service
 history, issues, tasks and costs linked to those parts.
 
 It starts empty, so anyone with this car can use it for their own. The interface
-is in Turkish; the code is in English.
+comes in English and Turkish.
 
 ![Pistons highlighted inside the see-through engine block](docs/screenshots/pistons.jpg)
 
@@ -43,12 +43,15 @@ pnpm dev
 
 Open http://localhost:3000. On the first visit you can:
 
-- enter your car's details (**Aracını tanıt**) and its mileage
-  (**Kilometreyi gir**),
-- look around with made-up records (**Örnek kayıtlarla dene**), or
-- restore a backup from the **Yedekleme** menu at the bottom left.
+- enter your car's details (**Add your car**) and its mileage
+  (**Enter mileage**),
+- look around with made-up records (**Try example records**), or
+- restore a backup from the **Backup** menu at the bottom left.
 
-To clear the made-up records, choose **Tüm kayıtları sil** in the same menu.
+To clear the made-up records, choose **Delete all records** in the same menu.
+
+The app opens in your browser's language. You can switch it at the bottom left.
+Your own records stay in the language you wrote them in.
 
 ### Your data
 

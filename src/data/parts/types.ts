@@ -1,24 +1,25 @@
+import type { Localized } from "@/i18n/text";
+
 export type PartSpec = {
-  label: string;
-  value: string;
+  label: Localized | string;
+  value: Localized | string;
   /** False until the value is checked against WIS/EPC or an invoice. */
   verified: boolean;
 };
 
 export type PartDefinition = {
   id: string;
-  name: string;
-  nameEn: string;
+  name: Localized;
   /** What the part does and how it works. */
-  description: string;
+  description: Localized;
   /** What the driver notices when it wears out. */
-  failureSigns?: string;
+  failureSigns?: Localized;
   specs?: readonly PartSpec[];
 };
 
 export type SystemDefinition = {
   id: string;
-  name: string;
-  summary: string;
+  name: Localized;
+  summary: Localized;
   parts: readonly PartDefinition[];
 };

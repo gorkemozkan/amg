@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { Checkbox } from "@/components/ui/checkbox";
 import { saveTask } from "@/data/actions";
@@ -11,17 +12,28 @@ import { openRecordForm } from "@/features/record-forms/record-form-store";
 import { cn } from "@/lib/utils";
 
 export function TaskRow({ task }: { task: Task }) {
+  const t = useTranslations();
   const [firstPartId] = task.partIds;
   const part = firstPartId && findPart(firstPartId);
+
+  const finish = () => {
+    saveTask({ ...task, done: true });
+    toast.success(t("tasks.finishedToast"), {
+      description: task.title,
+      action: {
+        label: t("tasks.recordService"),
+        onClick: () => recordAsService(task),
+      },
+      cancel: { label: t("tasks.undo"), onClick: () => reopenTask(task) },
+    });
+  };
 
   return (
     <li className="-mx-2 flex min-h-10 items-center gap-3 rounded-md px-2 text-sm transition-colors hover:bg-accent">
       <Checkbox
         checked={task.done}
-        onCheckedChange={() =>
-          task.done ? reopenTask(task) : finishTask(task)
-        }
-        aria-label={`Tamamlandı: ${task.title}`}
+        onCheckedChange={() => (task.done ? reopenTask(task) : finish())}
+        aria-label={t("tasks.finished", { title: task.title })}
       />
       <span
         className={cn(
@@ -39,19 +51,10 @@ export function TaskRow({ task }: { task: Task }) {
       </span>
       <EditRecordButton
         form={{ kind: "task", record: task }}
-        label={`Düzenle: ${task.title}`}
+        label={t("common.editRecord", { title: task.title })}
       />
     </li>
   );
-}
-
-function finishTask(task: Task) {
-  saveTask({ ...task, done: true });
-  toast.success("İş tamamlandı", {
-    description: task.title,
-    action: { label: "Servise ekle", onClick: () => recordAsService(task) },
-    cancel: { label: "Geri al", onClick: () => reopenTask(task) },
-  });
 }
 
 function reopenTask(task: Task) {

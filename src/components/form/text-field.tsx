@@ -9,6 +9,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import type { FieldProps } from "./field-props";
+import { useErrorMessage } from "./use-error-message";
 
 type TextFieldProps<
   Values extends FieldValues,
@@ -31,6 +32,7 @@ export function TextField<
 }: TextFieldProps<Values, Output>) {
   const id = useId();
   const { field, fieldState } = useController({ control, name });
+  const error = useErrorMessage(fieldState.error);
   const Control = multiline ? Textarea : Input;
 
   return (
@@ -44,7 +46,7 @@ export function TextField<
         aria-invalid={fieldState.invalid}
       />
       {description && <FieldDescription>{description}</FieldDescription>}
-      <FieldError errors={[fieldState.error]} />
+      <FieldError errors={[error]} />
     </Field>
   );
 }

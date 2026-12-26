@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import type { FormEventHandler, ReactNode } from "react";
 import { ConfirmButton } from "@/components/confirm-button";
 import { Button } from "@/components/ui/button";
@@ -31,6 +32,7 @@ export function FormSheet({
   onDelete,
   children,
 }: FormSheetProps) {
+  const t = useTranslations();
   const keepUnsavedChanges = (event: Event) => {
     if (isDirty) event.preventDefault();
   };
@@ -57,9 +59,9 @@ export function FormSheet({
           <SheetFooter className="flex-row border-t">
             {onDelete && (
               <ConfirmButton
-                label="Sil"
-                title="Bu kayıt silinsin mi?"
-                description="Silinen kayıt geri getirilemez. Gerekirse önce yedek indir."
+                label={t("common.delete")}
+                title={t("form.deleteTitle")}
+                description={t("form.deleteDescription")}
                 onConfirm={onDelete}
               />
             )}
@@ -69,9 +71,9 @@ export function FormSheet({
               className="ml-auto"
               onClick={onClose}
             >
-              Vazgeç
+              {t("common.cancel")}
             </Button>
-            <Button type="submit">Kaydet</Button>
+            <Button type="submit">{t("common.save")}</Button>
           </SheetFooter>
         </form>
       </SheetContent>

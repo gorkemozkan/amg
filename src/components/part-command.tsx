@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import {
   Command,
   CommandEmpty,
@@ -7,11 +8,21 @@ import {
   CommandList,
 } from "@/components/ui/command";
 import { type Part, partsOfSystem, systems } from "@/data/parts";
+import { useText } from "@/i18n/text";
 
-/** Plain matching with Turkish casing; the default fuzzy match is too loose. */
+/** Ignores case and accents, so "sanziman" finds "Şanzıman". */
+function toSearchable(text: string): string {
+  return text
+    .toLocaleLowerCase("tr")
+    .normalize("NFD")
+    .replace(/\p{M}/gu, "")
+    .replaceAll("ı", "i");
+}
+
+/** Plain matching; the default fuzzy match is too loose. */
 function matchesSearch(_id: string, search: string, keywords: string[] = []) {
-  const text = keywords.join(" ").toLocaleLowerCase("tr");
-  return text.includes(search.trim().toLocaleLowerCase("tr")) ? 1 : 0;
+  const text = toSearchable(keywords.join(" "));
+  return text.includes(toSearchable(search.trim())) ? 1 : 0;
 }
 
 type PartCommandProps = {
@@ -20,29 +31,30 @@ type PartCommandProps = {
   isSelected?: (part: Part) => boolean;
 };
 
-/** Searchable list of every part, by name or part number. */
+/** Searchable list of every part, by name in any language or part number. */
 export function PartCommand({ onSelect, isSelected }: PartCommandProps) {
+  const t = useTranslations("form");
+  const text = useText();
   return (
     <Command filter={matchesSearch}>
-      <CommandInput placeholder="Parça adı veya numarası" />
+      <CommandInput placeholder={t("partSearchPlaceholder")} />
       <CommandList>
-        <CommandEmpty>Aramana uyan parça yok.</CommandEmpty>
+        <CommandEmpty>{t("noPartFound")}</CommandEmpty>
         {systems.map((system) => (
-          <CommandGroup key={system.id} heading={system.name}>
+          <CommandGroup key={system.id} heading={text(system.name)}>
             {partsOfSystem(system.id).map((part) => (
               <CommandItem
                 key={part.id}
                 value={part.id}
                 keywords={[
-                  part.name,
-                  part.nameEn,
-                  system.name,
-                  ...(part.specs ?? []).map((spec) => spec.value),
+                  ...Object.values(part.name),
+                  ...Object.values(system.name),
+                  ...(part.specs ?? []).map((spec) => text(spec.value)),
                 ]}
                 data-checked={isSelected?.(part)}
                 onSelect={() => onSelect(part)}
               >
-                {part.name}
+                {text(part.name)}
               </CommandItem>
             ))}
           </CommandGroup>

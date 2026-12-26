@@ -1,6 +1,5 @@
 import { z } from "zod";
 import { partIds, partialDate, type ServiceRecord } from "@/data/schema";
-import { formatDecimal } from "@/lib/decimal";
 import {
   joinLines,
   nullableKm,
@@ -12,6 +11,7 @@ import {
   requiredText,
   textLines,
 } from "@/lib/form-fields";
+import type { Format } from "@/lib/format";
 
 export const serviceFormSchema = z
   .object({
@@ -54,25 +54,26 @@ export const emptyItem: ServiceFormValues["items"][number] = {
 
 export function toServiceFormValues(
   record: Omit<ServiceRecord, "id">,
+  format: Format,
 ): ServiceFormValues {
   return {
     title: record.title,
     date: record.date,
-    km: formatDecimal(record.mileage?.km),
+    km: format.input(record.mileage?.km),
     kmApproximate: record.mileage?.approximate ?? false,
     place: record.place ?? "",
     items: record.items.map((item) => ({
       name: item.name,
       partNumber: item.partNumber ?? "",
       quantity: item.quantity ?? "",
-      amount: formatDecimal(item.amount),
+      amount: format.input(item.amount),
     })),
     labor: record.labor.map((line) => ({
       name: line.name,
-      amount: formatDecimal(line.amount),
+      amount: format.input(line.amount),
     })),
     laborIncludesVat: record.laborIncludesVat,
-    total: formatDecimal(record.total),
+    total: format.input(record.total),
     invoiceNumber: record.invoiceNumber ?? "",
     notes: joinLines(record.notes),
     openQuestions: joinLines(record.openQuestions),

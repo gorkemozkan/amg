@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import { useFieldArray } from "react-hook-form";
 import { CheckboxField } from "@/components/form/checkbox-field";
 import { Row, RowList } from "@/components/form/row-list";
@@ -5,13 +6,14 @@ import { TextField } from "@/components/form/text-field";
 import type { ServiceControl } from "./service-control";
 
 export function ServiceLaborFields({ control }: { control: ServiceControl }) {
+  const t = useTranslations("service");
   const { fields, append, remove } = useFieldArray({ control, name: "labor" });
 
   return (
     <RowList
-      title="İşçilik"
-      addLabel="İşçilik ekle"
-      onAdd={() => append({ name: "İşçilik", amount: "" })}
+      title={t("labor")}
+      addLabel={t("addLabor")}
+      onAdd={() => append({ name: t("labor"), amount: "" })}
     >
       {fields.map((field, index) => (
         <Row key={field.id} onRemove={() => remove(index)}>
@@ -19,12 +21,12 @@ export function ServiceLaborFields({ control }: { control: ServiceControl }) {
             <TextField
               control={control}
               name={`labor.${index}.name`}
-              label="Ad"
+              label={t("laborName")}
             />
             <TextField
               control={control}
               name={`labor.${index}.amount`}
-              label="Tutar"
+              label={t("amount")}
               inputMode="decimal"
             />
           </div>
@@ -34,7 +36,7 @@ export function ServiceLaborFields({ control }: { control: ServiceControl }) {
         <CheckboxField
           control={control}
           name="laborIncludesVat"
-          label="İşçilik tutarına KDV dahil"
+          label={t("laborIncludesVat")}
         />
       )}
     </RowList>

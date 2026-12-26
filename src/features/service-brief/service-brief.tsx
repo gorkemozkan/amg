@@ -1,18 +1,20 @@
 "use client";
 
 import { Square } from "lucide-react";
+import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 import { EmptyNote } from "@/components/empty-note";
 import { NoteList } from "@/components/note-list";
 import type { Issue } from "@/data/schema";
 import { useVehicleStore } from "@/data/vehicle-store";
-import { formatMileage } from "@/features/service/format-mileage";
-import { formatDate, formatKm } from "@/lib/format";
+import { useFormat } from "@/lib/format";
 
 const RECENT_SERVICE_COUNT = 5;
 
 /** What a mechanic needs to know, on one printable page without prices. */
 export function ServiceBrief() {
+  const t = useTranslations();
+  const format = useFormat();
   const { vehicle, issues, tasks, serviceRecords } = useVehicleStore();
   const { mileage } = vehicle;
   const activeIssues = issues.filter((issue) => issue.status !== "resolved");
@@ -25,7 +27,8 @@ export function ServiceBrief() {
         <p className="mt-1 text-muted-foreground">
           {[
             vehicle.plate,
-            mileage && `${formatKm(mileage.km)} (${formatDate(mileage.date)})`,
+            mileage &&
+              `${format.km(mileage.km)} (${format.date(mileage.date)})`,
             vehicle.vin && `VIN ${vehicle.vin}`,
           ]
             .filter(Boolean)
@@ -34,8 +37,10 @@ export function ServiceBrief() {
         <p className="mt-3 max-w-prose">{vehicle.warning}</p>
       </header>
 
-      <BriefSection title="Şikâyetler">
-        {activeIssues.length === 0 && <EmptyNote>Aktif arıza yok.</EmptyNote>}
+      <BriefSection title={t("brief.complaints")}>
+        {activeIssues.length === 0 && (
+          <EmptyNote>{t("common.noActiveIssues")}</EmptyNote>
+        )}
         <ol className="space-y-6">
           {activeIssues.map((issue, index) => (
             <BriefIssue key={issue.id} number={index + 1} issue={issue} />
@@ -44,14 +49,14 @@ export function ServiceBrief() {
       </BriefSection>
 
       {nextTasks.length > 0 && (
-        <BriefSection title="Yapılacak işler">
+        <BriefSection title={t("brief.tasks")}>
           <Checklist items={nextTasks.map((task) => task.title)} />
         </BriefSection>
       )}
 
-      <BriefSection title="Son işlemler">
+      <BriefSection title={t("brief.recent")}>
         {serviceRecords.length === 0 && (
-          <EmptyNote>Kayıtlı servis yok.</EmptyNote>
+          <EmptyNote>{t("common.noServices")}</EmptyNote>
         )}
         <ul className="space-y-2">
           {serviceRecords.slice(0, RECENT_SERVICE_COUNT).map((record) => (
@@ -59,8 +64,8 @@ export function ServiceBrief() {
               <span className="font-medium">{record.title}</span>
               <span className="text-muted-foreground">
                 {" "}
-                · {formatDate(record.date)}
-                {record.mileage && ` · ${formatMileage(record.mileage)}`}
+                · {format.date(record.date)}
+                {record.mileage && ` · ${format.mileage(record.mileage)}`}
               </span>
               {record.items.length > 0 && (
                 <p className="text-muted-foreground">
@@ -76,6 +81,7 @@ export function ServiceBrief() {
 }
 
 function BriefIssue({ number, issue }: { number: number; issue: Issue }) {
+  const t = useTranslations();
   const pending = issue.measurements.filter(({ done }) => !done);
 
   return (
@@ -88,10 +94,10 @@ function BriefIssue({ number, issue }: { number: number; issue: Issue }) {
           {issue.symptom}
         </p>
       </div>
-      <NoteList title="Şüpheliler" notes={issue.suspects} ordered />
+      <NoteList title={t("issues.suspects")} notes={issue.suspects} ordered />
       {pending.length > 0 && (
         <div>
-          <p className="mb-2 font-medium">İstenen ölçümler</p>
+          <p className="mb-2 font-medium">{t("brief.requested")}</p>
           <Checklist items={pending.map(({ name }) => name)} />
         </div>
       )}
